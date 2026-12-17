@@ -40,6 +40,10 @@ Continue with [building the workload, checking its read permissions and starting
 
 ## What the policy protects
 
+![OpenShell security boundary, remote inference route and provider permission change](../assets/security.svg)
+
+The [public evidence checker](../docs/evidence/Proof.md) is the fastest route to inspect the five cases. See the [fresh Linux rehearsal](../docs/evidence/Rehearsal.md) for actual host results.
+
 - Each fresh sandbox runs the CLI, OpenClaw and one MCP child as the unprivileged sandbox user. The workload has no host checkout mount or payment credentials. Temporary state lives under `/sandbox`. The policy permits output to `/dev/null`.
 - Separate read-only grants cover `/evidence/internal`, `/evidence/provider` and `/evidence/ingress`. The restricted run removes only the provider directory grant. [The launcher](qualify.py) checks strict Landlock startup and compares effective grants before cleanup.
 - The policy grants the Node runtime access to the private recorder at `host.openshell.internal:11434`. Permitted requests are `GET /api/tags`, `POST /api/show` and `POST /api/chat`. Binary matching can include parent processes. The [reader guard](reader_guard.py) independently blocks socket access in the Python reader and observes the actual provider file open.
@@ -48,6 +52,15 @@ Continue with [building the workload, checking its read permissions and starting
 ### Optional split-host route
 
 On one Linux host, keep the recorder and Ollama on the gateway's loopback interface. The measured demo used an isolated QEMU guest with user networking under WSL and separate Windows loopback services. For that route, keep both machines on synchronized UTC clocks. Configure the same model and recorder on Windows. Use the [relay](relay.py) only in that topology.
+
+On the Windows host, place the portable Ollama distribution in `ollama` and the pinned model store in `instruct` under the dedicated runtime root used by [serve.ps1](../runtime/openclaw/serve.ps1). Check the model digest and dedicated port assignments in [judge setup](../docs/setup/README.md#3-start-local-inference). In PowerShell 7 from the project checkout, run the first command in a separate terminal. Run the other two in a second terminal with a fresh inventory filename. Do not also run the Linux daemon and recorder on those ports.
+
+```powershell
+./runtime/openclaw/serve.ps1
+
+New-Item -ItemType Directory -Force -Path .runs | Out-Null
+python runtime/openclaw/record.py --log .runs/inventory.jsonl
+```
 
 Run the first command in WSL from a checkout accessible to Windows. Replace the example interpreter with a trusted Windows Python executable reachable from WSL. Run the second command inside the guest from the same revision. Leave each running in a separate terminal.
 

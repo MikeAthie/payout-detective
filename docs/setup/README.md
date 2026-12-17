@@ -34,14 +34,14 @@ uv run --no-project --python 3.12.12 python docs/setup/reproduce.py
 
 ## 2. Prepare an isolated gateway
 
-The [recorded series](../evidence/Live.md) used an Ubuntu 24.04 x86-64 virtual machine for OpenShell and a Windows host for local inference. The setup below places Ollama and its recorder on the Linux gateway to simplify reproduction. That single-host arrangement has not been independently rehearsed. The [OpenShell guide](../../openshell/README.md) also describes the measured split arrangement and a separate procedure for capturing full evidence.
+The [recorded series](../evidence/Live.md) used an Ubuntu 24.04 x86-64 virtual machine for OpenShell and a Windows host for local inference. The [Linux rehearsal](../evidence/Rehearsal.md) used a fresh build and repeated the permission cycle independently of the model. We also tested running the model directly in an eight-vCPU, 14 GiB Linux VM. Both the cold and preloaded CPU baselines hit the gathering deadline and withheld the verdict. For the measured GPU route, use the [split-host instructions](../../openshell/README.md#optional-split-host-route) and start the model on the Windows GPU host. Section 3 shows the Linux commands for hosts with sufficient inference capacity. Keep the original deadlines and policy checks enabled.
 
 | Component | Reference environment |
 | --- | --- |
 | Gateway | Linux 6.8, Landlock ABI 4, Docker Engine 29.1.3, NVIDIA OpenShell CLI and gateway 0.1.12, Python 3.12 |
 | Workload | Python 3.13, Node 24.24.0, OpenClaw 2026.12.13 and the locked Python package in the same sandbox |
 | Local inference | Ollama 0.40.23 with Qwen3 4B Instruct, a 16,384-token context and one request at a time |
-| Resources | The gateway VM had 4 vCPUs, 7 GiB RAM and a 28 GiB virtual disk. The separate inference host had an 8 GiB GPU. Allow about 2.5 GB for the [model](https://ollama.com/library/qwen3:4b-instruct), plus images and build cache. Minimum hardware requirements and single-host capacity have not been measured. |
+| Resources | The gateway VM had 4 vCPUs, 7 GiB RAM and a 28 GiB virtual disk. The separate inference host had an 8 GiB GPU. Allow about 2.5 GB for the [model](https://ollama.com/library/qwen3:4b-instruct), plus images and build cache. Minimum hardware requirements remain unknown. The tested single-host CPU configuration did not finish within the deadline. |
 
 On the Linux host, follow [gateway installation and preflight](../../openshell/README.md#install-and-check-the-gateway). With a connected local gateway, use the [workload recipe](../../openshell/Dockerfile) to build one image. Initial downloads include base images, Node packages and Python dependencies. Use the same image for every case. The [build filter](../../.dockerignore) limits the image to the application, its runtime components and nine synthetic files for A, B and F.
 

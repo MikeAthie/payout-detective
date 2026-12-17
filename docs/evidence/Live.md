@@ -1,6 +1,6 @@
 # Live investigation and OpenShell evidence
 
-**Five runs passed on December 16, 2026 in Mexico City.** Each run started in a new sandbox on the same image. The analyst command was `payout-detective po_1042`. Payout data was synthetic. The [demo](../../demo/Payout-Detective.mp4) condenses the output of the first four runs. The fifth tested restoration independently.
+**Five runs passed on December 16, 2026 in Mexico City.** Each run started in a new sandbox on the same image. The analyst command was `payout-detective po_1042`. Payout data was synthetic. The [narrated film](../../demo/Payout-Detective.mp4) combines the [interactive replay](../../demo/index.html) of all five runs with a [fresh Linux rehearsal](Rehearsal.md). The clock is condensed during the new baseline and file probe. The other cases display the original records below. The [offline verifier](Proof.md) checks a redacted extract.
 
 | Run | What the actual readers established | Report | Exit | CLI time |
 | --- | --- | --- | ---: | ---: |
@@ -49,6 +49,6 @@ The [collector](../../tests/integration/collect.py) paired the five original lau
 | Normal policy | `438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7` |
 | Restricted policy | `dc20c54950bb458e64d2c243772ebde5b5147317cb3144fcdeed2d2cd74b318b` |
 | Qualification bundle | `8bb318c6804ca765feeadf897b230f10084d1e2ec5e0cdb33ae08555167f836c` |
-| 88-second captioned MP4 | `16489cf9571aa86f0079a5661262fb40524179955b60c9f5f5226dddf2fda54d` |
+| 105-second narrated MP4 | `0dae3fb5e74097d406b5bfdb890ebcf4a1431c54323db3d4feb94cf144e08eb6` |
 
 See [judge setup](../setup/README.md), [OpenShell controls](../../openshell/README.md) and the [separate QA results](QA-Results.md).
