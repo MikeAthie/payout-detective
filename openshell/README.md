@@ -8,7 +8,7 @@ For a quick demonstration, follow [the setup guide](../docs/setup/README.md). Fo
 
 Use a dedicated x86-64 Linux environment. The Docker route needs Docker Engine 28 or later, working seccomp notifications and Landlock ABI 3 or later. The tested WSL 2 kernel exposed ABI 1. An Ubuntu 24.04 VM running Linux 6.8.0-155, ABI 4 and Docker 29.1.3 passed the probes. Check the [OpenShell installation requirements](https://docs.nvidia.com/openshell/v0.1.12/about/installation) and [runtime options](https://docs.nvidia.com/openshell/v0.1.12/how-it-works/sandboxes/runtimes).
 
-Run from the repository root on the gateway host, where your account has access to the isolated Docker engine. Verify the server and the kernel rather than inferring capabilities from a distribution name.
+Run from the repository root on the gateway host, where your account has access to the isolated Docker engine. Verify the Docker server and Linux kernel capabilities directly.
 
 ```sh
 docker version
@@ -42,7 +42,7 @@ Continue with [building the workload, checking its read permissions and starting
 
 - Each fresh sandbox runs the CLI, OpenClaw and one MCP child as the unprivileged sandbox user. The workload has no host checkout mount or payment credentials. Temporary state lives under `/sandbox`. The policy permits output to `/dev/null`.
 - Separate read-only grants cover `/evidence/internal`, `/evidence/provider` and `/evidence/ingress`. The restricted run removes only the provider directory grant. [The launcher](qualify.py) checks strict Landlock startup and compares effective grants before cleanup.
-- Only the Node runtime may contact the private recorder at `host.openshell.internal:11434`. Permitted requests are `GET /api/tags`, `POST /api/show` and `POST /api/chat`. The [reader guard](reader_guard.py) also limits socket access in the Python reader and observes the actual provider file open.
+- The policy grants the Node runtime access to the private recorder at `host.openshell.internal:11434`. Permitted requests are `GET /api/tags`, `POST /api/show` and `POST /api/chat`. Binary matching can include parent processes. The [reader guard](reader_guard.py) independently blocks socket access in the Python reader and observes the actual provider file open.
 - Three gathering tools read synthetic records. The explanation turn has zero tools. The network controls, policy probes and host collector run independently of the agent.
 
 ### Optional split-host route
@@ -108,13 +108,13 @@ done
 python3 tests/integration/collect.py --snapshot pd:live > "$dest/image_after.json"
 ```
 
-For the split-host route, run the daemon-state observation on the Windows model host immediately before launching each individual case in the guest. Replace the loop above with those five manual pairs. In PowerShell 7, assign `$run` the current case name. Use a fresh local directory and repeat this command for each case.
+For the split-host route, run the daemon-state observation on the Windows model host immediately before launching each individual case in the guest. Replace only the loop above with those five manual pairs. Keep both image snapshots on the guest, with the second snapshot taken after the restored run. In PowerShell 7, assign `$run` the current case name. Use a fresh local directory and repeat this command for each case.
 
 ```powershell
 uv run --offline --no-sync python -m tests.integration.collect --daemon-state 21434 > ".runs/state_$run.json"
 ```
 
-After the series, place the five daemon observations, the recorder inventory, the five launcher records, the three control records and both snapshots on the review host. Preserve the case names. Use the directory containing the records as `$dest` and the actual inventory path in the next commands.
+After the series, place the five daemon observations, the recorder inventory, the five launcher records, the `network`, `offline` and `interrupt` controls and both snapshots on the review host. Preserve the case names. Keep `network_restored.json` as a separate connectivity check. Use the directory containing the records as `$dest` and the actual inventory path in the next commands.
 
 ### 3. Check the record
 
