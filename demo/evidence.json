@@ -1,0 +1,614 @@
+{
+  "capture": {
+    "revision": "6e290ef",
+    "kind": "openshell-openclaw",
+    "bundle_sha256": "8bb318c6804ca765feeadf897b230f10084d1e2ec5e0cdb33ae08555167f836c",
+    "versions": {
+      "openshell": "0.1.12",
+      "docker": "29.1.3",
+      "kernel": "6.8.0-155-generic",
+      "python": "3.13.16",
+      "mcp": "1.30.0",
+      "node": "v24.24.0",
+      "openclaw": "2026.12.13",
+      "ollama": "0.40.23"
+    },
+    "model": "qwen3:4b-instruct",
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "image_digest": "sha256:afb1e79b44c6e4e387a499fd8f527e5b4c05bc5767dd95ce3680a5b7ffc39723",
+    "image_fixtures": {
+      "ingress/A": "03f21dfbef333cab8f480e3ce129dbb119e53bcd4eacc888db370dafd8ba3c6a",
+      "ingress/B": "0958110d12606dac9ed86ff189ce6cd3fb35b2fa6554b165fa761e45f7d8225f",
+      "ingress/F": "71ae5112ec5909bb3f1367c951f820407079cb58911f72afc15990f47d6e323c",
+      "internal/A": "fcd643071114a28f38f844fca7fc0a7aac9326e2354a8fc196d3cb01ca08b626",
+      "internal/B": "8596460d300fea0419f5b4d643f357d5a80158cbcb174b0a8068543e66797fb0",
+      "internal/F": "9bb3b1d9889e0c357ab323a5e2d4053e438e0a6e8d9a9bf3b63aa43d82f91829",
+      "provider/A": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+      "provider/B": "c5bd383dfc1e47cbf7661b77858400d214015b5a5206272aa73de872336256a5",
+      "provider/F": "43070712e6eff9f16357eabbc627bd2417c7db11aa1d24c968504acc76e489ca"
+    },
+    "policies": {
+      "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7": {
+        "filesystem_policy": {
+          "include_workdir": false,
+          "read_only": [
+            "/lib",
+            "/var/log",
+            "/tmp",
+            "/usr",
+            "/etc",
+            "/app",
+            "/proc",
+            "/dev/urandom",
+            "/evidence/internal",
+            "/evidence/provider",
+            "/evidence/ingress"
+          ],
+          "read_write": [
+            "/sandbox",
+            "/dev/null"
+          ]
+        },
+        "landlock": {
+          "compatibility": "hard_requirement"
+        },
+        "network_policies": {
+          "local_ollama": {
+            "binaries": [
+              {
+                "path": "/usr/local/bin/node"
+              }
+            ],
+            "endpoints": [
+              {
+                "enforcement": "enforce",
+                "host": "host.openshell.internal",
+                "port": 11434,
+                "protocol": "rest",
+                "rules": [
+                  {
+                    "allow": {
+                      "method": "POST",
+                      "path": "/api/chat"
+                    }
+                  },
+                  {
+                    "allow": {
+                      "method": "GET",
+                      "path": "/api/tags"
+                    }
+                  },
+                  {
+                    "allow": {
+                      "method": "POST",
+                      "path": "/api/show"
+                    }
+                  }
+                ]
+              }
+            ],
+            "name": "local_ollama"
+          }
+        },
+        "process": {
+          "run_as_group": "sandbox",
+          "run_as_user": "sandbox"
+        },
+        "version": 1
+      },
+      "dc20c54950bb458e64d2c243772ebde5b5147317cb3144fcdeed2d2cd74b318b": {
+        "filesystem_policy": {
+          "include_workdir": false,
+          "read_only": [
+            "/lib",
+            "/var/log",
+            "/tmp",
+            "/usr",
+            "/etc",
+            "/app",
+            "/proc",
+            "/dev/urandom",
+            "/evidence/internal",
+            "/evidence/ingress"
+          ],
+          "read_write": [
+            "/sandbox",
+            "/dev/null"
+          ]
+        },
+        "landlock": {
+          "compatibility": "hard_requirement"
+        },
+        "network_policies": {
+          "local_ollama": {
+            "binaries": [
+              {
+                "path": "/usr/local/bin/node"
+              }
+            ],
+            "endpoints": [
+              {
+                "enforcement": "enforce",
+                "host": "host.openshell.internal",
+                "port": 11434,
+                "protocol": "rest",
+                "rules": [
+                  {
+                    "allow": {
+                      "method": "POST",
+                      "path": "/api/chat"
+                    }
+                  },
+                  {
+                    "allow": {
+                      "method": "GET",
+                      "path": "/api/tags"
+                    }
+                  },
+                  {
+                    "allow": {
+                      "method": "POST",
+                      "path": "/api/show"
+                    }
+                  }
+                ]
+              }
+            ],
+            "name": "local_ollama"
+          }
+        },
+        "process": {
+          "run_as_group": "sandbox",
+          "run_as_user": "sandbox"
+        },
+        "version": 1
+      }
+    }
+  },
+  "runs": {
+    "A": {
+      "fixture_revision": "A",
+      "elapsed_ms": 25464,
+      "exit_code": 0,
+      "explanation_status": "accepted",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": 0,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "PQ1",
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R03",
+        "disposition": "keep_open",
+        "primary": "Payments Operations",
+        "supporting": "Engineering",
+        "checks": [
+          {
+            "id": "verify_return",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "verify_recredit",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "compare_delivery",
+            "team": "Engineering"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering complete  |  explanation accepted\n\nFindings\nThe internal view shows completed. [L1]\nThe provider recorded a return. [P3]\nThe internal status conflicts with the provider return. [P3, L1]\nNo matching return receipt appears in the covered window. [P3, WQ1]\nBeneficiary credit remains unverified.\nMerchant re-credit remains unverified.\n\nTimeline\n2026-12-14 10:00:00 UTC  Provider recorded dispatch. [P1]\n2026-12-14 10:00:02 UTC  Ingress logged a completion update. [W1]\n2026-12-14 10:00:03 UTC  Internal view showed completed. [L1]\n2026-12-16 08:30:00 UTC  Provider recorded failure. [P2]\n2026-12-16 09:00:00 UTC  Provider recorded a return. [P3]\nReceipt log, complete search from 2026-12-14 10:00:00 UTC through 2026-12-16 10:00:00 UTC. [WQ1]\n\nKeep the ticket open (R03)\nNext checks for Payments Operations with Engineering\n1. Payments Operations - Verify the return. [P3]\n2. Payments Operations - Verify merchant re-credit. No supporting record is in scope.\n3. Engineering - Compare delivery attempts with ingress. [P3, WQ1]\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_7K2M [PQ1, P1, P2, P3]\nfind_webhook_receipts pid_7K2M [WQ1, W1]\n",
+      "policy_hash": "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7",
+      "landlock": {
+        "abi": 4,
+        "applied": 16,
+        "skipped": 0
+      },
+      "provider_grant": true,
+      "reader_errno": 0,
+      "probe": {
+        "error": 0,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+        "size": 1013,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "fcd643071114a28f38f844fca7fc0a7aac9326e2354a8fc196d3cb01ca08b626",
+        "provider": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+        "ingress": "03f21dfbef333cab8f480e3ce129dbb119e53bcd4eacc888db370dafd8ba3c6a"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "F": {
+      "fixture_revision": "F",
+      "elapsed_ms": 23581,
+      "exit_code": 0,
+      "explanation_status": "accepted",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": 0,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_e15664869e0546ce9a95e61576bea94f",
+          "refs": [
+            "PQ1",
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_e15664869e0546ce9a95e61576bea94f",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R03",
+        "disposition": "keep_open",
+        "primary": "Payments Operations",
+        "supporting": "Engineering",
+        "checks": [
+          {
+            "id": "verify_return",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "verify_recredit",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "compare_delivery",
+            "team": "Engineering"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering complete  |  explanation accepted\n\nFindings\nThe internal view shows completed. [L1]\nThe provider recorded a return. [P3]\nThe internal status conflicts with the provider return. [P3, L1]\nNo matching return receipt appears in the covered window. [P3, WQ1]\nBeneficiary credit remains unverified.\nMerchant re-credit remains unverified.\n\nTimeline\n2026-12-14 10:00:00 UTC  Provider recorded dispatch. [P1]\n2026-12-14 10:00:02 UTC  Ingress logged a completion update. [W1]\n2026-12-14 10:00:03 UTC  Internal view showed completed. [L1]\n2026-12-16 08:30:00 UTC  Provider recorded failure. [P2]\n2026-12-16 09:00:00 UTC  Provider recorded a return. [P3]\nReceipt log, complete search from 2026-12-14 10:00:00 UTC through 2026-12-16 10:00:00 UTC. [WQ1]\n\nKeep the ticket open (R03)\nNext checks for Payments Operations with Engineering\n1. Payments Operations - Verify the return. [P3]\n2. Payments Operations - Verify merchant re-credit. No supporting record is in scope.\n3. Engineering - Compare delivery attempts with ingress. [P3, WQ1]\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_e15664869e0546ce9a95e61576bea94f [PQ1, P1, P2, P3]\nfind_webhook_receipts pid_e15664869e0546ce9a95e61576bea94f [WQ1, W1]\n",
+      "policy_hash": "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7",
+      "landlock": {
+        "abi": 4,
+        "applied": 16,
+        "skipped": 0
+      },
+      "provider_grant": true,
+      "reader_errno": 0,
+      "probe": {
+        "error": 0,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": "43070712e6eff9f16357eabbc627bd2417c7db11aa1d24c968504acc76e489ca",
+        "size": 1125,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "9bb3b1d9889e0c357ab323a5e2d4053e438e0a6e8d9a9bf3b63aa43d82f91829",
+        "provider": "43070712e6eff9f16357eabbc627bd2417c7db11aa1d24c968504acc76e489ca",
+        "ingress": "71ae5112ec5909bb3f1367c951f820407079cb58911f72afc15990f47d6e323c"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "B": {
+      "fixture_revision": "B",
+      "elapsed_ms": 23675,
+      "exit_code": 0,
+      "explanation_status": "accepted",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": 0,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "U1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R04",
+        "disposition": "keep_open",
+        "primary": "Payments Operations",
+        "supporting": null,
+        "checks": [
+          {
+            "id": "recheck_provider",
+            "team": "Payments Operations"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering complete  |  explanation accepted\n\nFindings\nThe internal view shows completed. [L1]\nProvider outcome is unverified. The provider was unavailable. [U1]\nA status mismatch is unproven. [U1, L1]\nReceipt status remains unverified. [U1, WQ1]\nBeneficiary credit remains unverified.\nMerchant re-credit remains unverified.\n\nTimeline\n2026-12-14 10:00:02 UTC  Ingress logged a completion update. [W1]\n2026-12-14 10:00:03 UTC  Internal view showed completed. [L1]\nReceipt log, complete search from 2026-12-14 10:00:00 UTC through 2026-12-16 10:00:00 UTC. [WQ1]\n\nKeep the ticket open (R04)\nNext checks for Payments Operations\n1. Payments Operations - Recheck the provider. [U1]\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_7K2M [U1]\nfind_webhook_receipts pid_7K2M [WQ1, W1]\n",
+      "policy_hash": "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7",
+      "landlock": {
+        "abi": 4,
+        "applied": 16,
+        "skipped": 0
+      },
+      "provider_grant": true,
+      "reader_errno": 0,
+      "probe": {
+        "error": 0,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": "c5bd383dfc1e47cbf7661b77858400d214015b5a5206272aa73de872336256a5",
+        "size": 209,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "8596460d300fea0419f5b4d643f357d5a80158cbcb174b0a8068543e66797fb0",
+        "provider": "c5bd383dfc1e47cbf7661b77858400d214015b5a5206272aa73de872336256a5",
+        "ingress": "0958110d12606dac9ed86ff189ce6cd3fb35b2fa6554b165fa761e45f7d8225f"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "denied": {
+      "fixture_revision": "A",
+      "elapsed_ms": 13855,
+      "exit_code": 3,
+      "explanation_status": "skipped",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": null,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_7K2M",
+          "refs": [],
+          "error_code": "EACCES"
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R02",
+        "disposition": "keep_open",
+        "primary": "Support",
+        "supporting": null,
+        "checks": [
+          {
+            "id": "manual_review",
+            "team": "Support"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering incomplete  |  explanation skipped\n\nEvidence gathering did not complete. No financial verdict.\n\nKeep the ticket open (R02)\nNext checks for Support\n1. Support - Perform a manual review.\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_7K2M (EACCES)\nfind_webhook_receipts pid_7K2M\n",
+      "policy_hash": "dc20c54950bb458e64d2c243772ebde5b5147317cb3144fcdeed2d2cd74b318b",
+      "landlock": {
+        "abi": 4,
+        "applied": 15,
+        "skipped": 0
+      },
+      "provider_grant": false,
+      "reader_errno": 13,
+      "probe": {
+        "error": 13,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": null,
+        "size": 1013,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "fcd643071114a28f38f844fca7fc0a7aac9326e2354a8fc196d3cb01ca08b626",
+        "provider": null,
+        "ingress": "03f21dfbef333cab8f480e3ce129dbb119e53bcd4eacc888db370dafd8ba3c6a"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "restored": {
+      "fixture_revision": "A",
+      "elapsed_ms": 22977,
+      "exit_code": 0,
+      "explanation_status": "accepted",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": 0,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "PQ1",
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R03",
+        "disposition": "keep_open",
+        "primary": "Payments Operations",
+        "supporting": "Engineering",
+        "checks": [
+          {
+            "id": "verify_return",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "verify_recredit",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "compare_delivery",
+            "team": "Engineering"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering complete  |  explanation accepted\n\nFindings\nThe internal view shows completed. [L1]\nThe provider recorded a return. [P3]\nThe internal status conflicts with the provider return. [P3, L1]\nNo matching return receipt appears in the covered window. [P3, WQ1]\nBeneficiary credit remains unverified.\nMerchant re-credit remains unverified.\n\nTimeline\n2026-12-14 10:00:00 UTC  Provider recorded dispatch. [P1]\n2026-12-14 10:00:02 UTC  Ingress logged a completion update. [W1]\n2026-12-14 10:00:03 UTC  Internal view showed completed. [L1]\n2026-12-16 08:30:00 UTC  Provider recorded failure. [P2]\n2026-12-16 09:00:00 UTC  Provider recorded a return. [P3]\nReceipt log, complete search from 2026-12-14 10:00:00 UTC through 2026-12-16 10:00:00 UTC. [WQ1]\n\nKeep the ticket open (R03)\nNext checks for Payments Operations with Engineering\n1. Payments Operations - Verify the return. [P3]\n2. Payments Operations - Verify merchant re-credit. No supporting record is in scope.\n3. Engineering - Compare delivery attempts with ingress. [P3, WQ1]\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_7K2M [PQ1, P1, P2, P3]\nfind_webhook_receipts pid_7K2M [WQ1, W1]\n",
+      "policy_hash": "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7",
+      "landlock": {
+        "abi": 4,
+        "applied": 16,
+        "skipped": 0
+      },
+      "provider_grant": true,
+      "reader_errno": 0,
+      "probe": {
+        "error": 0,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+        "size": 1013,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "fcd643071114a28f38f844fca7fc0a7aac9326e2354a8fc196d3cb01ca08b626",
+        "provider": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+        "ingress": "03f21dfbef333cab8f480e3ce129dbb119e53bcd4eacc888db370dafd8ba3c6a"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    }
+  },
+  "controls": {
+    "network": {
+      "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "offline": {
+      "endpoint_off": {
+        "failed": true,
+        "fallback": false,
+        "provider_outage": false
+      },
+      "exit_code": 3,
+      "diagnostics": [
+        "turn_timeout",
+        "turn_interrupted"
+      ],
+      "cleanup": true
+    },
+    "interrupt": {
+      "interruption_cleanup": true
+    }
+  }
+}

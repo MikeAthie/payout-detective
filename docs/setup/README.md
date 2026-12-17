@@ -4,6 +4,12 @@ A support analyst has one disputed payout ID. The dashboard says completed. Whic
 
 **Start here.** [Read the sample support notes](../evidence/Examples.md) or run the offline checks below. For a real investigation, use the OpenShell path. All inputs are synthetic. No payment credentials, merchant login or hosted model subscription are needed.
 
+## Choose a demonstration
+
+- **Browser.** Extract the repository and open [the replay](../../demo/index.html) locally. Select a case, open the full note and inspect the security proof. Use the live option only after configuring a separate host. Import a launcher result locally to inspect a new investigation.
+- **Recorded evidence.** Run `python demo/verify.py` with Python 3.12 or newer, or add `--note restored` for the handoff. [What it checks](../evidence/Proof.md).
+- **Actual policy enforcement.** With an isolated Linux host, go to section 2. The three-sandbox probe requires no model download. Run sections 3 and 4 for OpenClaw with inference.
+
 ## 1. Run the offline checks
 
 Use a fresh checkout with Git and [uv 0.9.29](https://github.com/astral-sh/uv/releases/tag/0.9.29). Start at the repository root in a clean shell without an active virtual environment, custom uv environment path or opt-in runtime probes. The first command may download CPython and locked packages. Subsequent commands run offline. Stop at the first unexpected failure.
@@ -17,6 +23,8 @@ uv run --offline --no-sync python -m pytest -q -rs
 - The package requires Python 3.12 or newer. The explicit Python version keeps the rehearsal independent of the default interpreter. The [lockfile](../../uv.lock) pins the dependencies.
 - Expect exit 0. Three host probes normally skip when the local model and OpenClaw runtime have not been enabled. Investigate additional skips.
 - The integration tests use scripted agent turns with the real evidence readers. They cover conflicting statuses, incomplete logs, changed IDs, invalid explanations and interruptions. Testing live model choices and enforcing file permissions require the next steps.
+
+To run an investigation after setup with scripted agent turns, use `uv run --offline --no-sync python -m demo.investigate A`. This runs the CLI and the MCP readers and prints their checked note. Replace A with B for a provider outage. The [benchmark](../evidence/Benchmark.md) explains what we measured.
 
 To repeat the offline checks against a clean copy of the current Git commit, run the [rehearsal script](reproduce.py). It exports `HEAD`, creates a new virtual environment, runs the three commands above and removes its temporary copy.
 

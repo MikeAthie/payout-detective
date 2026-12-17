@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="840" viewBox="0 0 1560 840" role="img" aria-labelledby="title desc">
+<title id="title">What the payout investigator can reach</title>
+<desc id="desc">An OpenShell sandbox contains the CLI, OpenClaw and the MCP readers. Node reaches a private recorder on the model host through a relay. Reader socket access is blocked separately. Removing the provider read grant causes a real access denial. Restoring it returns the original result.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path fill="#77ead1" d="M1 1l10 5-10 5z"/></marker>
+  <pattern id="grid" patternUnits="userSpaceOnUse" width="24" height="24"><circle cx="3" cy="3" r="1" fill="#456272" opacity=".38"/></pattern>
+</defs>
+<rect width="1560" height="840" rx="22" fill="#0a1a2a"/>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#f4fafc">
+<text x="52" y="69" font-weight="700" font-size="41" letter-spacing="-1">What the investigator can reach</text>
+<text x="1504" y="61" text-anchor="end" font-size="19" fill="#98b7c6" letter-spacing="2">RECORDED SETUP  /  SYNTHETIC PAYOUTS</text>
+<rect x="51" y="110" width="928" height="478" rx="22" fill="#0d2535" stroke="#70d9c2" stroke-dasharray="9 8" stroke-width="2.5"/>
+<rect x="1077" y="110" width="428" height="478" rx="22" fill="url(#grid)" stroke="#385260" stroke-width="2"/>
+<g font-size="19" letter-spacing="2" font-weight="700">
+<text x="85" y="155" fill="#7de9ce">NVIDIA OPENSHELL  /  LINUX VM</text>
+<text x="945" y="155" text-anchor="end" fill="#b1c8d3">UID 1000</text>
+<text x="1108" y="155" fill="#b1c8d3">WINDOWS MODEL HOST</text></g>
+<g stroke="#3a5c6a" fill="#163647" stroke-width="2">
+<rect x="83" y="185" width="361" height="118" rx="14"/>
+<rect x="554" y="185" width="389" height="118" rx="14"/>
+<rect x="83" y="401" width="268" height="79" rx="12"/>
+<rect x="380" y="401" width="270" height="79" rx="12" fill="#392f28" stroke="#eeb373"/>
+<rect x="680" y="401" width="263" height="79" rx="12"/>
+<rect x="1105" y="185" width="372" height="198" rx="14" fill="#142d3d"/>
+<rect x="1105" y="445" width="372" height="102" rx="14" fill="#142d3d"/>
+</g>
+<g text-anchor="middle" font-size="28" font-weight="650">
+<text x="264" y="232">Python MCP readers</text><text x="749" y="232">OpenClaw on Node</text>
+<text x="1291" y="230">Private recorder</text>
+<text x="1291" y="486">Ollama · Qwen3 4B</text>
+</g>
+<g font-size="21" fill="#cae3e9" text-anchor="middle">
+<text x="264" y="271">Three read-only tools</text>
+<text x="749" y="271">Zero tools during explanation</text>
+<text x="1291" y="523">Hosted inference disabled</text>
+<text x="1024" y="220" fill="#7de9ce">Relay</text>
+<text x="497" y="224" fill="#7de9ce">MCP</text>
+<text x="596" y="365">Read grants under /evidence</text></g>
+<g font-family="Consolas,monospace" font-size="24" fill="#cdebee">
+<text x="1154" y="277">GET  /api/tags</text><text x="1154" y="315">POST /api/show</text><text x="1154" y="353">POST /api/chat</text>
+<g text-anchor="middle" font-weight="bold"><text x="217" y="449">internal</text><text x="514" y="449" fill="#ffc17b">provider</text><text x="811" y="449">ingress</text></g>
+</g>
+<g fill="none" stroke="#77ead1" stroke-width="3" marker-end="url(#arrow)">
+<path d="M548 244H451"/><path d="M948 244H1099"/><path d="M1291 387V438"/>
+<path d="M264 304V378H217V395"/><path d="M264 378H515V395"/><path d="M515 378H811V395"/>
+</g>
+<path d="M95 526l20 20m0-20l-20 20" stroke-width="4" stroke="#ffa879" stroke-linecap="round"/>
+<text x="135" y="545" font-size="23" fill="#e2f0f4">A separate Python guard blocks network access by the reader.</text>
+<text x="52" y="640" font-size="19" font-weight="700" letter-spacing="2" fill="#93b6c7">SAME IMAGE, USER AND FILE  /  THREE FRESH SANDBOXES  /  ZERO PATHS SKIPPED</text>
+<g fill="#132f3c"><rect x="51" y="669" width="461" height="128" rx="15"/><rect x="548" y="669" width="460" height="128" rx="15" fill="#382d28"/><rect x="1044" y="669" width="461" height="128" rx="15"/></g>
+<g font-size="24" font-weight="650" fill="#76eaca"><text x="79" y="715">01   Allow · 16 paths</text><text x="576" y="715" fill="#ffc17b">02   Remove grant · 15 paths</text><text x="1072" y="715">03   Restore · 16 paths</text></g>
+<g font-size="23" fill="#f0f5f6"><text x="79" y="760">Return found · three checks</text><text x="576" y="760">EACCES · manual review</text><text x="1072" y="760">Same hash · same three checks</text></g>
+</g></svg>

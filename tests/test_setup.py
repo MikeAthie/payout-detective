@@ -61,9 +61,11 @@ def test_working_copy_excludes_private_and_generated_files(tmp_path):
     destination.mkdir()
     public = {
         "README.md", "uv.lock", "src/payout_detective/cli.py", "tests/test_setup.py",
-        "runtime/openclaw/prompt/index.mjs", ".gitattributes", ".github/workflows/offline.yml",
+        "demo/index.html", "demo/trial.html", "demo/verify.py", "demo/benchmark.py",
+        "demo/investigate.py", "demo/evidence.json", "demo/benchmark.json",
+        "tests/qa/overview.html", "runtime/openclaw/prompt/index.mjs", ".gitattributes", ".github/workflows/offline.yml",
     }
-    private = {".handoff/notes.md", ".venv/pyvenv.cfg", ".env", "tests/__pycache__/a.pyc"}
+    private = {"demo/private.json", ".handoff/notes.md", ".venv/pyvenv.cfg", ".env", "tests/__pycache__/a.pyc"}
     for name in public | private:
         path = source / name
         path.parent.mkdir(parents=True, exist_ok=True)

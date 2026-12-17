@@ -66,7 +66,7 @@ class ScriptedRunner:
         return candidate(self.case, self.token)
 
 
-def run_case(case, tmp_path, *, omit=None):
+def run_case(case, tmp_path, *, omit=None, on_validated=None):
     from payout_detective import cli
     from payout_detective.domain import financial
 
@@ -129,6 +129,8 @@ def run_case(case, tmp_path, *, omit=None):
     if case in ("A", "B", "F") and not interrupted:
         check_handlers(case, result, payment)
         check_report(case, stdout.getvalue(), payment=payment)
+    if on_validated is not None:
+        on_validated(stdout.getvalue())
     return result, runner.token
 
 

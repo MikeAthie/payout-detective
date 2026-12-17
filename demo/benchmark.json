@@ -1,0 +1,348 @@
+[
+  {
+    "slot": "r1-A",
+    "start": "cold",
+    "elapsed_ms": 33295,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "compare_delivery"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r1-B",
+    "start": "warm",
+    "elapsed_ms": 26682,
+    "exit": 0,
+    "route": "R04",
+    "checks": [
+      "recheck_provider"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r1-C",
+    "start": "warm",
+    "elapsed_ms": 28989,
+    "exit": 0,
+    "route": "R04",
+    "checks": [
+      "recheck_provider"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r1-D",
+    "start": "warm",
+    "elapsed_ms": 29059,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "inspect_coverage"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r1-E",
+    "start": "warm",
+    "elapsed_ms": 34359,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "trace_processing"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r1-F",
+    "start": "warm",
+    "elapsed_ms": 60638,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "compare_delivery"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r2-A",
+    "start": "warm",
+    "elapsed_ms": 61323,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "compare_delivery"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r2-B",
+    "start": "warm",
+    "elapsed_ms": 64679,
+    "exit": 0,
+    "route": "R04",
+    "checks": [
+      "recheck_provider"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r2-C",
+    "start": "warm",
+    "elapsed_ms": 52469,
+    "exit": 0,
+    "route": "R04",
+    "checks": [
+      "recheck_provider"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r2-D",
+    "start": "warm",
+    "elapsed_ms": 37188,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "inspect_coverage"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r2-E",
+    "start": "warm",
+    "elapsed_ms": 37396,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "trace_processing"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r2-F",
+    "start": "warm",
+    "elapsed_ms": 33202,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "compare_delivery"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r3-A",
+    "start": "warm",
+    "elapsed_ms": 34301,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "compare_delivery"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r3-B",
+    "start": "warm",
+    "elapsed_ms": 35388,
+    "exit": 0,
+    "route": "R04",
+    "checks": [
+      "recheck_provider"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r3-C",
+    "start": "warm",
+    "elapsed_ms": 33161,
+    "exit": 0,
+    "route": "R04",
+    "checks": [
+      "recheck_provider"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r3-D",
+    "start": "warm",
+    "elapsed_ms": 30694,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "inspect_coverage"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r3-E",
+    "start": "warm",
+    "elapsed_ms": 31963,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "trace_processing"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "r3-F",
+    "start": "warm",
+    "elapsed_ms": 37139,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "compare_delivery"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "restored-A",
+    "start": "warm",
+    "elapsed_ms": 37100,
+    "exit": 0,
+    "route": "R03",
+    "checks": [
+      "verify_return",
+      "verify_recredit",
+      "compare_delivery"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  },
+  {
+    "slot": "restricted-A",
+    "start": "warm",
+    "elapsed_ms": 19520,
+    "exit": 3,
+    "route": "R02",
+    "checks": [
+      "manual_review"
+    ],
+    "calls": [
+      "get_payout",
+      "get_provider_history",
+      "find_webhook_receipts"
+    ],
+    "mapped": true
+  }
+]

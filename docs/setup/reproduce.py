@@ -38,6 +38,9 @@ def copy_inputs(source, destination, names):
         if name not in {
             "pyproject.toml", "uv.lock", "README.md", ".dockerignore", ".gitignore",
             ".gitattributes", ".github/workflows/offline.yml",
+            "demo/index.html", "demo/trial.html", "demo/verify.py", "demo/investigate.py",
+            "demo/evidence.json", "demo/benchmark.py", "demo/benchmark.json",
+            "tests/qa/overview.html",
         }:
             if path.parts[0] not in {"docs", "src", "tests", "fixtures", "openshell", "runtime"}:
                 continue

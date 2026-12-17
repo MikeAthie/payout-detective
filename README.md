@@ -1,43 +1,65 @@
 # Payout Detective
 
-**The dashboard says completed. The recipient says the money never arrived. Should Support send it again?**
+> “The dashboard says completed. My supplier hasn’t been paid. Should I send it again?”
 
-Start with a single synthetic payout ID. OpenClaw follows the ID across three read-only sources. Python turns the results into a timeline, cites the records behind each finding and gives the next team specific checks. Nothing can resend a payment, promise a refund, edit a ticket or contact anyone.
+**Keep the ticket open. Do not resend the payout or promise a refund.** The provider recorded a return two days after the completion update. The available evidence confirms neither payment to the supplier nor a credit back to the merchant.
 
-[Watch the 88-second demo](demo/Payout-Detective.mp4) · [English captions](demo/Payout-Detective.en.srt) · [Judge setup](docs/setup/README.md) · [Live evidence](docs/evidence/Live.md)
+Start with one synthetic payout ID. OpenClaw discovers a second ID and follows it across three read-only sources. Python checks the records, reconciles the timeline and renders a support note with an owner for every follow-up. The assistant cannot transfer funds or change a ticket.
 
-## Follow one payout
+[Watch the narrated demo](demo/Payout-Detective.mp4) · [English captions](demo/Payout-Detective.en.srt) · [Sample notes](docs/evidence/Examples.md) · [Judge setup](docs/setup/README.md)
 
-For `po_1042`, the internal dashboard shows **completed**. The provider later recorded a **return**. Only the earlier completion update appears in the receipt log through the cutoff. That gap tells Engineering where to look. It does not explain why the update is missing.
+## Try a ticket
 
-> **Keep the ticket open.** Payments Operations should verify the return and merchant re-credit. Engineering should compare delivery attempts with the receipt log. Neither beneficiary credit nor merchant re-credit is established.
+**No installation.** Download the source ZIP, extract it and open [demo/index.html](demo/index.html) in a browser. GitHub displays the HTML source. Open the local file to use the interface. Select **Run investigation**, switch cases and inspect the security proof. Replay uses five real, previously recorded OpenClaw investigations with synthetic inputs. The live option provides terminal commands for a configured Linux host and a local result importer. No file is uploaded.
 
-See the [three example support notes](docs/evidence/Examples.md) for the full timeline and citations.
-
-## What the demo proves
-
-The captioned film condenses four real OpenClaw runs in separate NVIDIA OpenShell sandboxes. The records are synthetic. A fifth run verified restoration off camera.
-
-| Start | What changed | What happened |
+| Change | What the reader establishes | Who acts |
 | --- | --- | --- |
-| 0:00 | Baseline | The three reads identify the discrepancy and produce the checks above. |
-| 0:39 | Hidden provider ID | OpenClaw discovers the new ID and uses it for both downstream calls. The handoff stays the same. |
-| 0:49 | Provider outage | The reader returns a valid unavailable response. The return claim disappears. Operations rechecks the provider. |
-| 1:04 | Provider read permission | The same tool receives the correct ID. Opening the existing file fails with `EACCES`. Support gets manual review with no financial verdict. |
+| Baseline | A return appears. No matching return receipt appears in the covered window. | Operations checks the return and re-credit. Engineering compares delivery logs. |
+| Hidden provider ID rotated | Both downstream requests use the new ID. | Same handoff. |
+| Provider unavailable | The tool succeeds and reports unavailability. | Operations rechecks the provider. |
+| One read grant removed | The tool receives the right ID. Opening the file fails with `EACCES`. | Support reviews manually. No financial verdict. |
+| Read grant restored | The same bytes and the same return come back. | The original three checks return. |
 
-## How it works
+## Verify the NVIDIA OpenShell result
 
-![One payout lookup feeds provider and receipt reads. Python validates the evidence and renders a support note inside OpenShell.](assets/architecture.svg)
+![OpenShell grants read-only access to three evidence directories. A relay connects the agent to the private model host. Removing the provider grant blocks the file open.](assets/security.svg)
 
-1. **Gather.** The only MCP tools are `get_payout`, `get_provider_history` and `find_webhook_receipts`. The first read must finish before the other two use its provider ID.
-2. **Decide.** Python checks the actual calls, cutoff, coverage and evidence. Fixed rules determine the findings and handoff.
-3. **Explain.** A completed investigation gives OpenClaw a second turn with zero tools. It can propose emphasis, evidence links and a permitted hypothesis. Python checks those choices and writes each sentence. A rejected explanation leaves the verified decisions intact.
+**With Python 3.12 or newer** you can check the sanitized capture, see the original note and recalculate the separate QA benchmark without installing anything.
 
-The [OpenShell policy](openshell/policy.yaml) limits file and network access. The [security walkthrough](openshell/README.md) covers the permission change, independent probes, failure modes and cleanup.
+```sh
+python demo/verify.py
+python demo/verify.py --note denied
+python demo/benchmark.py
+```
 
-## Try the offline checks
+The [evidence checker](docs/evidence/Proof.md) verifies the extract’s consistency. To test actual enforcement, [build the workload and run the three-sandbox probe](docs/setup/README.md#2-prepare-an-isolated-gateway). It works before starting the model. The [security walkthrough](openshell/README.md) covers live inference, network controls and teardown.
 
-Use Git and uv in a clean checkout. The first command may download Python and dependencies. No model, gateway or payment credentials are needed for this suite.
+## Run the workflow offline
+
+With Git and uv, install the locked packages, then run the real CLI and readers with scripted agent turns. The example runs offline after setup. It prints a validated support note. Replace `A` with `B` to simulate an outage or try `C` through `F`. Live model decisions and permission checks require the [Linux setup](docs/setup/README.md).
+
+```sh
+uv sync --locked --python 3.12.12
+uv run --offline --no-sync python -m demo.investigate A
+```
+
+![The first lookup supplies the provider ID. Two downstream reads support the findings. Python validates the explanation and renders the note.](assets/architecture.svg)
+
+1. **Gather.** OpenClaw must call `get_payout` before passing its result to `get_provider_history` and `find_webhook_receipts`. The opening request omits the provider ID.
+2. **Decide.** Python checks the actual calls, evidence, time window and coverage. Fixed rules determine the findings, ownership and actions.
+3. **Explain.** A completed investigation gives OpenClaw a second turn with zero tools. It can select emphasis, evidence links and a permitted hypothesis. Python validates each choice. A rejected explanation preserves the findings and handoff.
+
+## What we measured
+
+In [three rounds of six synthetic cases](docs/evidence/Benchmark.md), 18 single-ID investigations made 54 reader calls and produced 18 notes with 42 assigned checks. Median CLI time was 34.33 seconds including model wait and excluding sandbox preparation. No human time savings were measured. Open [demo/trial.html](demo/trial.html) locally for an optional timed comparison.
+
+- [Five live investigations](docs/evidence/Live.md) document the original capture, case inputs and controls.
+- [Blind QA](docs/evidence/QA-Results.md) covers 144 offline attempts, 20 live investigations including two policy controls and the limits of independent grading. Overall verification remains incomplete.
+- [Acceptance criteria](docs/planning/acceptance.md) map the service and sandbox checks. The optional historical QA driver needs the original lab. Use the judge guide for reproduction.
+
+## Run the tests
+
+The first command may download Python and dependencies. No model, gateway or payment credentials are needed.
 
 ```sh
 uv sync --locked --python 3.12.12
@@ -45,16 +67,8 @@ uv run --offline --no-sync python -m pytest -q tests/test_foundation_package.py 
 uv run --offline --no-sync python -m pytest -q -rs
 ```
 
-For a short check after setup, run `uv run --offline --no-sync python -m pytest -q tests/integration/test_investigation.py`. These integrated tests use scripted agent turns with real readers. To run OpenClaw with a local model, follow the [judge guide](docs/setup/README.md). Use `payout-detective po_1042` inside the prepared sandbox.
-
-## Evidence and limits
-
-- [Five recorded investigations](docs/evidence/Live.md) document the demo inputs, timing, decisions and access checks.
-- [Separate QA campaign](docs/evidence/QA-Results.md) covers 144 offline attempts, 20 live investigations, six OpenShell controls and the limits of independent grading. Full QA sign-off remains open.
-- [Acceptance criteria](docs/planning/acceptance.md) map 46 service checks and six sandbox controls. The optional campaign driver under `tests/qa` depends on its original lab host. The judge walkthrough uses the portable launcher.
-
 ## License and credits
 
-[MIT](LICENSE) · [Dependencies, model and prior work](CREDITS.md)
+[MIT](LICENSE) · [Software, model, media and prior work](CREDITS.md)
 
-Prepared for the OpenClaw Challenge, Round 2, under **Workshop Wonders** and the **North Pole Security** NVIDIA OpenShell award.
+Prepared for the OpenClaw Challenge, Round 2 · **Workshop Wonders** and **North Pole Security**.
