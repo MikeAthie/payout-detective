@@ -1,0 +1,8 @@
+# Keep the synthetic input hashes and Linux launch scripts stable on Windows.
+* text=auto eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.mp4 binary
+*.png binary
+*.jpg binary

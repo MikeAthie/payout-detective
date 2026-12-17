@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="548" viewBox="0 0 1280 548" role="img" aria-labelledby="title desc">
+<title id="title">How one payout ID becomes an evidence-backed handoff</title>
+<desc id="desc">Inside NVIDIA OpenShell, OpenClaw calls get_payout to discover the provider ID. The two other tools use it to read provider history and receipts. Python validates the evidence before the explanation turn, which has zero tools. Python renders the final note. A denied read stops the investigation before any verdict.</desc>
+<defs><marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path fill="#70e3cb" d="M1 1l10 5-10 5z"/></marker></defs>
+<rect width="1280" height="548" rx="19" fill="#0c1927"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f3f7fa">
+<text x="48" y="53" font-weight="700" font-size="28">From payout ID to support note</text>
+<text x="1230" y="52" text-anchor="end" font-size="19" fill="#b6c7db">Synthetic records  /  Read-only workflow</text>
+<rect x="34" y="82" width="1212" height="432" rx="16" stroke="#487883" stroke-width="2" stroke-dasharray="7 6" fill="none"/>
+<g fill="#70e3cb" font-size="17" letter-spacing="2" font-weight="700">
+<text x="63" y="119">NVIDIA OPENSHELL</text><text x="1214" y="119" text-anchor="end">OPENCLAW  /  THREE READS</text>
+</g>
+<g stroke="#39606d" fill="#152b3d" stroke-width="1.5">
+<rect x="62" y="211" width="216" height="92" rx="12"/>
+<rect x="330" y="148" width="278" height="93" rx="12"/>
+<rect x="330" y="274" width="278" height="93" rx="12"/>
+<rect x="663" y="211" width="241" height="92" rx="12"/>
+<rect x="955" y="148" width="258" height="93" rx="12"/>
+<rect x="955" y="274" width="258" height="93" rx="12" fill="#113a38" stroke="#65dbbd"/>
+</g>
+<g fill="none" marker-end="url(#arrow)" stroke="#70e3cb" stroke-width="3">
+<path d="M278 257H302V195H323"/><path d="M302 257V320H323"/>
+<path d="M608 195H634V246H656"/><path d="M608 320H634V268H656"/>
+<path d="M904 257H930V195H948"/><path d="M1084 241V267"/>
+</g>
+<g text-anchor="middle" font-size="22" font-weight="600">
+<text x="170" y="249">Payout lookup</text><text x="469" y="187">Provider history</text>
+<text x="469" y="313">Webhook receipts</text><text x="783" y="249">Python rules</text>
+<text x="1084" y="187">OpenClaw explains</text><text x="1084" y="313">Python renders</text>
+</g>
+<g text-anchor="middle" font-size="18" fill="#c4d5e5">
+<text x="170" y="278">Discover provider ID</text><text x="469" y="216">Read events by ID</text>
+<text x="469" y="342">Check the time window</text><text x="783" y="278">Verify facts and route</text>
+<text x="1084" y="216">Zero tools available</text><text x="1084" y="342">Validate, then write</text>
+</g>
+<path d="M62 392H1214" stroke="#345063"/>
+<g font-size="20"><text x="64" y="435" font-weight="600" fill="#74e5ca">Provider unavailable</text><text x="64" y="468" fill="#d9e6ef">Valid response. Operations rechecks the provider.</text>
+<text x="662" y="435" font-weight="600" fill="#ffbe83">Read denied by policy</text><text x="662" y="468" fill="#d9e6ef">No financial verdict. Support reviews manually.</text></g>
+</g></svg>

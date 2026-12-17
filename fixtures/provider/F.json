@@ -1,0 +1,44 @@
+{
+  "source": "provider",
+  "revision": "F",
+  "environment": "sandbox",
+  "account": "acct_demo",
+  "available": true,
+  "attempt_id": "a_1",
+  "payment_id": "pid_e15664869e0546ce9a95e61576bea94f",
+  "intervals": [
+    [
+      "2026-12-14T10:00:00Z",
+      "2026-12-16T10:00:00Z"
+    ]
+  ],
+  "records": [
+    {
+      "ref": "P1",
+      "payment_id": "pid_e15664869e0546ce9a95e61576bea94f",
+      "event_id": "ev_1",
+      "status": "payout_completed",
+      "statusDetails": null,
+      "occurred_at": "2026-12-14T10:00:00Z",
+      "observed_at": "2026-12-14T10:00:00Z"
+    },
+    {
+      "ref": "P2",
+      "payment_id": "pid_e15664869e0546ce9a95e61576bea94f",
+      "event_id": "ev_2",
+      "status": "failed",
+      "statusDetails": null,
+      "occurred_at": "2026-12-16T08:30:00Z",
+      "observed_at": "2026-12-16T08:30:00Z"
+    },
+    {
+      "ref": "P3",
+      "payment_id": "pid_e15664869e0546ce9a95e61576bea94f",
+      "event_id": "ev_3",
+      "status": "cancelled",
+      "statusDetails": "payment_returned",
+      "occurred_at": "2026-12-16T09:00:00Z",
+      "observed_at": "2026-12-16T09:00:00Z"
+    }
+  ]
+}

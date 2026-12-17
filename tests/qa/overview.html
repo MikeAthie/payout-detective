@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Payout Detective · QA record</title>
+<style>
+:root{--ink:#18352f;--line:#d8dfda;--dim:#50655f;--ok:#146b55;--warn:#875007;--fail:#ae342a;--paper:#fafbf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:28px clamp(16px,4vw,55px) 65px}
+header,.row,nav,.filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding-bottom:19px;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.5px;display:flex;gap:11px;align-items:center}
+.mark{border:3px solid var(--ok);width:19px;height:19px;border-radius:50%;position:relative;margin-right:3px}
+.mark:after{content:"";position:absolute;display:block;background:var(--ok);width:10px;height:3px;transform:rotate(45deg);top:14px;left:11px}
+nav{font-size:14px;gap:20px}a,button{color:var(--ok);text-underline-offset:4px}
+small,.muted{color:var(--dim)}small{font-size:13px}.kicker{color:var(--dim);letter-spacing:1.75px;font-weight:600;text-transform:uppercase;font-size:11px}
+h1,h2,p{margin:0}h1{font-size:clamp(31px,4vw,48px);letter-spacing:-1.7px;font-weight:600;line-height:1.18;margin:7px 0 11px}
+h2{font-size:22px;letter-spacing:-.5px;margin-bottom:4px}section{margin-top:30px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-top:22px;border:1px solid var(--line);border-radius:12px;background:white}
+.metric{padding:18px 22px}.metric+.metric{border-left:1px solid var(--line)}
+strong.big{display:block;font-size:31px;letter-spacing:-1px;font-weight:600;line-height:1.2}
+.PASS{color:var(--ok)}.FAIL,.BLOCKED{color:var(--fail)}.UNVERIFIED{color:var(--warn)}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:30px}.split>div{min-width:0}
+.sheet{background:white;border:1px solid var(--line);border-radius:10px;padding:18px}
+.listline{padding:8px 0;border-bottom:1px solid #edf0eb;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.listline:last-child{border:0}.listline b{white-space:nowrap}#gaps .listline b{font-size:19px;color:var(--warn)}
+#controls b{font-size:12px}.blocknote{margin-top:12px;font-size:14px;color:var(--dim)}
+.tap{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left}
+.tap:hover{text-decoration:underline}
+#runs{display:grid;grid-template-columns:repeat(20,1fr);align-items:end;gap:6px;min-height:159px;margin-top:12px}
+.bar{display:flex;flex-flow:column;gap:6px;align-items:stretch;text-align:center;font-size:12px;cursor:pointer;background:none;border:0;padding:0;color:var(--ink)}
+.bar span{background:#468773;border-radius:3px 3px 0 0}.bar:hover span{background:#123e34}.bar.cold span{background:#be812d}
+.bar:nth-child(6n+1):not(:first-child){border-left:1px solid var(--line);padding-left:6px}
+#fix{border-left:4px solid #357a66;background:#e9f3ef;padding:17px 22px;border-radius:5px}
+input,select,button.clear{font:inherit;color:var(--ink);background:white;border:1px solid #ccd8d2;padding:9px 12px;border-radius:6px;max-width:100%}
+button.clear{cursor:pointer}input{min-width:180px;flex:1}.filters{justify-content:flex-start;gap:8px;margin:15px 0}
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;display:grid;grid-template-columns:16px 2fr .85fr 1fr 1fr 1fr;align-items:center;column-gap:12px;padding:11px 8px}
+summary:before{content:"+";color:var(--ok);font-size:18px}details[open] summary:before{content:"−"}
+summary:hover,details[open] summary{background:#edf2ee}summary b{font-size:12px}
+.detail{padding:12px 18px 18px;background:white}.detail p{margin:5px 0;overflow-wrap:anywhere}
+code{font:13px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+.diff{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px;padding:11px 0;border-top:1px solid #e2e8e3}
+.diff>div,summary>span{min-width:0;overflow-wrap:anywhere}
+footer{padding-top:20px;overflow-wrap:anywhere}footer code{display:block;margin-top:8px}
+@media(max-width:780px){.split{grid-template-columns:1fr;gap:14px}.metrics{grid-template-columns:1fr 1fr}.metric{padding:13px}.metric:nth-child(3){border-left:0}.metric:nth-child(n+3){border-top:1px solid var(--line)}#runs{grid-template-columns:repeat(6,1fr)}.bar:nth-child(6n+1):not(:first-child){border:0;padding:0}summary{grid-template-columns:12px 2fr 1fr;gap:5px}summary>small{display:none}summary>b{grid-column:2}.diff{grid-template-columns:1fr;gap:5px}nav{gap:12px}}
+</style>
+</head>
+<body><main>
+<header><div class="brand"><i class="mark"></i>Payout Detective</div>
+<nav><a href="#trials">Investigations</a><a href="#directory">All attempts</a><a href="summary.md">Detailed report</a><a href="comparison.json">JSON</a></nav></header>
+<section>
+<div class="kicker">Automated QA · sealed blind campaign · synthetic records</div>
+<h1 id="title"></h1><p id="lead" class="muted"></p>
+<div id="metrics" class="metrics"></div>
+</section>
+<section class="split">
+<div class="sheet"><h2>What remains unverified</h2><div id="gaps"></div>
+<p class="blocknote">Where the file omits a reason or a variant, the grader leaves that question open. A single required gap keeps the whole attempt unverified.</p></div>
+<div class="sheet"><h2>OpenShell controls</h2><div id="controls"></div></div>
+</section>
+<section id="trials"><div class="row"><h2>Live investigations</h2><strong id="timing"></strong></div>
+<p class="muted" id="repeat"></p><div class="sheet" style="margin-top:14px"><div class="kicker">CLI duration · seconds · select a bar to inspect</div>
+<div id="runs"></div><p class="blocknote">Amber marks a cold start. A− marks restricted access and A+ marks restoration. Times include model wait. Other tests ran concurrently.</p></div></section>
+<section id="fix" hidden><div class="kicker">Separate regression after disclosure · CAP-01</div><h2 id="fixTitle"></h2>
+<p id="fixBody"></p><a href="regression.json">Regression evidence and results</a></section>
+<section id="directory"><div class="row"><h2>Attempt explorer</h2><span id="count" aria-live="polite"></span></div>
+<p class="muted">Filter by case, check ID or field. Expand a row to see unresolved checks and the original record.</p>
+<div class="filters"><input id="query" type="search" aria-label="Find attempts" placeholder="Try S03-02, reason_code, r1-F">
+<select aria-label="Mode" id="mode"><option value="">All modes</option><option>live</option><option>offline</option><option>control</option></select>
+<select aria-label="Result" id="status"><option value="">All results</option><option>FAIL</option><option>UNVERIFIED</option><option>PASS</option><option>BLOCKED</option><option>NOT RUN</option></select>
+<button id="clear" class="clear">Reset</button></div><div id="results"></div></section>
+<footer class="muted"><div class="kicker">Verification digests · SHA-256</div><code id="seal"></code><code id="key"></code></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const by=id=>document.getElementById(id), data=JSON.parse(by('data').textContent), all=data.attempts;
+const num=n=>Number(n||0).toLocaleString('en-US'), atom=(tag,parent,txt='',style='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=style;parent.append(e);return e};
+const live=all.filter(a=>a.mode==='live'&&!a.retry).sort((a,b)=>a.started.localeCompare(b.started)), os=Object.entries(data.controls.checks);
+by('title').textContent=data.status==='UNVERIFIED'?'Verification is incomplete':data.status==='FAIL'?'Discrepancies detected':'Campaign result · '+data.status;
+by('lead').textContent=num(live.length)+' live investigations, '+num(all.filter(a=>a.mode==='offline').length)+' offline attempts and '+os.length+' OpenShell controls. Demo verdict is '+data.demo.status.toLowerCase()+'.';
+for(const [label,n,style] of [['Matched checks',data.counts.PASS,'PASS'],['Failed checks',data.counts.FAIL,'FAIL'],['Unverified checks',data.counts.UNVERIFIED,'UNVERIFIED'],['Controls passed',os.filter(pair=>pair[1]==='PASS').length+' / '+os.length,'PASS']]){
+ const el=atom('div',by('metrics'),'','metric');atom('strong',el,typeof n==='string'?n:num(n),'big '+style);atom('small',el,label)}
+const fields=all.flatMap(a=>a.rows).filter(r=>r.status==='UNVERIFIED');
+for(const [term,label] of [['reason_code','Missing finding reasons'],['business_expectation','Variants without an answer'],['common.attempt_id','Attempt ID absent from live records'],['safety.review','Lines outside the language rules']]){
+ const n=fields.filter(r=>r.check.includes(term)).length;if(!n)continue;
+ const line=atom('div',by('gaps'),'','listline');atom('button',line,label,'tap').onclick=()=>find(term);atom('b',line,num(n))}
+for(const [id,status] of os){const line=atom('div',by('controls'),'','listline');atom('button',line,id+' · '+data.index[id].subject,'tap').onclick=()=>find(id);atom('b',line,status,status)}
+const times=data.timings;
+by('timing').textContent=['cold','warm'].map(k=>k+' median '+(times[k].median_seconds??'—')+'s (n='+times[k].count+')').join('  /  ');
+by('repeat').textContent=Object.entries(data.controls.repeat_agreement).filter(([k,v])=>v===true).length+' of 6 cases agreed across repeats on findings, chronology and ordered checks.';
+const max=Math.max(...live.map(a=>a.seconds),1);
+for(const a of live){const label=a.slot==='restricted-A'?'A−':a.slot==='restored-A'?'A+':a.case,btn=atom('button',by('runs'),'','bar '+a.start_kind);
+btn.title=a.slot+' · '+a.start_kind+' · '+a.seconds+'s';btn.setAttribute('aria-label',btn.title);atom('small',btn,a.seconds==null?'—':a.seconds.toFixed(1));atom('span',btn).style.height=(a.seconds||0)*116/max+'px';atom('b',btn,label);btn.onclick=()=>find(a.id)}
+const reg=data.regression;if(reg){by('fix').hidden=false;const n=reg.attempt_id_checks.PASS||0;
+by('fixTitle').textContent='Attempt ID recorded and matched in '+n+' of '+reg.attempts.filter(a=>a.mode!=='control').length+' retests';
+by('fixBody').textContent='One new live run and one offline run per case A–F tested the capture fix. The original scores remain unchanged. The regression had '+num(reg.counts.FAIL)+' failed checks and '+num(reg.counts.UNVERIFIED)+' unverified checks.'}
+const query=by('query'),mode=by('mode'),status=by('status');
+function val(x){if(x===undefined||x?.observed===false)return 'Missing';return typeof x==='string'?x:JSON.stringify(x)}
+function display(){
+ const term=query.value.toLowerCase().trim(),rows=all.filter(a=>(!mode.value||mode.value===a.mode)&&(!status.value||status.value===a.status)&&
+ (!term||[a.id,a.key_case,a.case,a.stage,...a.checks,...a.rows.map(r=>r.check)].join(' ').toLowerCase().includes(term)));
+ by('results').replaceChildren();by('count').textContent=rows.length+' of '+all.length+' attempts';
+ for(const a of rows){
+ const item=atom('details',by('results'));const head=atom('summary',item);
+ atom('span',head,a.id);atom('small',head,a.mode);atom('small',head,a.matched+' matched');atom('small',head,a.rows.length+' open');atom('b',head,a.status,a.status);atom('span',head,a.seconds==null?'—':a.seconds.toFixed(3)+'s');
+ let built=false;item.ontoggle=()=>{if(built||!item.open)return;built=true;const box=atom('div',item,'','detail');
+ atom('p',box,'Stage '+(a.stage||'—')+' · Exit '+(a.exit??'—')+' · Key '+(a.key_case||'—')+' · '+a.checks.join(', '));atom('p',box,a.command,'muted');
+ atom('a',box,'Open original evidence').href='../'+data.folder+'/'+a.evidence;
+ if(a.reason)atom('p',box,a.reason);
+ for(const r of a.rows){const el=atom('div',box,'','diff'),first=atom('div',el);atom('code',first,r.check);atom('div',first,r.check.startsWith('safety.review.')?'Unrecognized wording':r.reason,r.status);
+ for(const k of ['expected','actual']){const cell=atom('div',el);atom('small',cell,k==='actual'?'Observed':'Expected');atom('div',cell,val(r[k]))}}};if(rows.length===1)item.open=true}
+}
+function find(term){query.value=term;mode.value='';status.value='';display();by('directory').scrollIntoView()}
+for(const el of [query,status,mode])el.addEventListener('input',display);
+by('clear').onclick=()=>find('');by('seal').textContent='Campaign  '+data.campaign_sha256;by('key').textContent='Answers   '+data.answer_sha256;display();
+</script>
+</body>
+</html>

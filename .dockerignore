@@ -1,0 +1,17 @@
+**
+!pyproject.toml
+!uv.lock
+!src/payout_detective/**/*.py
+!openshell/workload.py
+!openshell/reader_guard.py
+!fixtures/internal/A.json
+!fixtures/internal/B.json
+!fixtures/internal/F.json
+!fixtures/provider/A.json
+!fixtures/provider/B.json
+!fixtures/provider/F.json
+!fixtures/ingress/A.json
+!fixtures/ingress/B.json
+!fixtures/ingress/F.json
+!runtime/openclaw/prompt/index.mjs
+!runtime/openclaw/prompt/openclaw.plugin.json

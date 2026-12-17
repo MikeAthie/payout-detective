@@ -1,0 +1,25 @@
+[project]
+name = "payout-detective"
+version = "0.1.0"
+description = "Read-only investigations of synthetic payout evidence"
+requires-python = ">=3.12"
+dependencies = [
+    "anyio>=4.9,<5",
+    "mcp>=1.25,<2",
+    "pydantic>=2.12,<3",
+]
+
+[project.scripts]
+payout-detective = "payout_detective.cli:main"
+payout-detective-mcp = "payout_detective.adapters.tools:main"
+
+[dependency-groups]
+dev = ["pytest>=9,<10"]
+
+[build-system]
+requires = ["uv_build>=0.9.29,<0.10"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"

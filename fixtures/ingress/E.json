@@ -1,0 +1,43 @@
+{
+  "source": "ingress",
+  "revision": "E",
+  "environment": "sandbox",
+  "account": "acct_demo",
+  "available": true,
+  "destination": "wh_1",
+  "family": "payment_status_update",
+  "intervals": [
+    [
+      "2026-12-14T10:00:00Z",
+      "2026-12-16T10:00:00Z"
+    ]
+  ],
+  "records": [
+    {
+      "ref": "W1",
+      "account": "acct_demo",
+      "destination": "wh_1",
+      "family": "payment_status_update",
+      "payment_id": "pid_7K2M",
+      "receipt_id": "rc_1",
+      "event_id": "ev_1",
+      "status": "payout_completed",
+      "statusDetails": null,
+      "received_at": "2026-12-14T10:00:02Z",
+      "observed_at": "2026-12-14T10:00:02Z"
+    },
+    {
+      "ref": "W2",
+      "account": "acct_demo",
+      "destination": "wh_1",
+      "family": "payment_status_update",
+      "payment_id": "pid_7K2M",
+      "receipt_id": "rc_2",
+      "event_id": "ev_3",
+      "status": "cancelled",
+      "statusDetails": "payment_returned",
+      "received_at": "2026-12-16T09:01:00Z",
+      "observed_at": "2026-12-16T09:01:00Z"
+    }
+  ]
+}

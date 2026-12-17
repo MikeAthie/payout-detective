@@ -1,0 +1,11 @@
+{
+  "source": "provider",
+  "revision": "B",
+  "environment": "sandbox",
+  "account": "acct_demo",
+  "available": false,
+  "attempt_id": "a_1",
+  "payment_id": "pid_7K2M",
+  "intervals": [],
+  "records": []
+}

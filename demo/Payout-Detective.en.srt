@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:06,000
+Condensed replay. The dashboard says completed.
+The recipient reports missing funds.
+
+2
+00:00:06,000 --> 00:00:13,000
+OpenClaw finds the provider ID in L1 and uses it
+for both lookups.
+
+3
+00:00:13,000 --> 00:00:22,000
+W1 records an earlier completion. No return
+receipt appears in the search window.
+
+4
+00:00:22,000 --> 00:00:30,000
+3 tools to gather. 0 tools to explain. Python
+checks OpenClaw's structured choices.
+
+5
+00:00:30,000 --> 00:00:39,000
+Ask Operations to verify the return and
+re-credit, and Engineering to compare logs.
+
+6
+00:00:39,000 --> 00:00:49,000
+The new ID was absent from the prompt. Both
+readers used it. The handoff stays the same.
+
+7
+00:00:49,000 --> 00:00:57,000
+The reader completed and returned U1. The local
+data is unchanged.
+
+8
+00:00:57,000 --> 00:01:04,000
+The outcome and receipt are unknown. Operations
+needs to recheck the provider.
+
+9
+00:01:04,000 --> 00:01:13,000
+Only the provider grant changed. The image,
+model, user and file stayed the same.
+
+10
+00:01:13,000 --> 00:01:21,000
+L1 succeeded. The same provider ID reached the
+reader, but opening the file failed.
+
+11
+00:01:21,000 --> 00:01:28,000
+A denied read stops the investigation. Keep the
+ticket open for manual review.
+

@@ -1,0 +1,19 @@
+{
+  "source": "internal",
+  "revision": "F",
+  "environment": "sandbox",
+  "account": "acct_demo",
+  "available": true,
+  "merchant_id": "m_demo",
+  "records": [
+    {
+      "ref": "L1",
+      "payment_id": "po_1042",
+      "attempt_id": "a_1",
+      "provider_payment_id": "pid_e15664869e0546ce9a95e61576bea94f",
+      "status": "completed",
+      "updated_at": "2026-12-14T10:00:03Z",
+      "observed_at": "2026-12-14T10:00:03Z"
+    }
+  ]
+}

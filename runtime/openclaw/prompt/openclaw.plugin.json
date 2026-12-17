@@ -1,0 +1,5 @@
+{
+  "id": "payout-prompt",
+  "name": "Payout Detective",
+  "configSchema": {"type": "object", "additionalProperties": false, "properties": {}}
+}
