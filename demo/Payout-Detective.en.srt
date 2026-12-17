@@ -1,0 +1,69 @@
+1
+00:00:00,000 --> 00:00:07,000
+A supplier says the money never arrived.
+The dashboard says completed. Should support send it again?
+
+2
+00:00:07,000 --> 00:00:13,000
+Payout Detective starts with just one
+payout ID, inside NVIDIA OpenShell.
+
+3
+00:00:13,000 --> 00:00:20,000
+OpenClaw finds the provider ID, then uses it to
+read the payment history and webhook receipts.
+
+4
+00:00:20,000 --> 00:00:28,000
+The provider recorded a return two days later. We found the
+earlier completion receipt, but no return receipt in this window.
+
+5
+00:00:28,000 --> 00:00:36,000
+Keep the ticket open. Don't resend. Operations checks the
+return and merchant credit. Engineering checks delivery.
+
+6
+00:00:36,000 --> 00:00:43,000
+For the explanation, OpenClaw has zero tools.
+Python checks every reference and writes the note.
+
+7
+00:00:43,000 --> 00:00:51,000
+Now change the hidden ID. Same request. Both downstream
+calls follow the new ID, and the handoff stays the same.
+
+8
+00:00:51,000 --> 00:00:59,000
+When the provider is unavailable, the reader still succeeds.
+The return claim disappears. Operations must check again.
+
+9
+00:00:59,000 --> 00:01:06,000
+What if the provider is fine, but the agent no
+longer has permission to read the evidence?
+
+10
+00:01:06,000 --> 00:01:14,000
+Remove just one read grant. Same image, same user, same file.
+OpenShell applies fifteen paths instead of sixteen.
+
+11
+00:01:14,000 --> 00:01:21,000
+The correct ID reaches the real reader. Linux denies the
+file open. An independent probe confirms the denial.
+
+12
+00:01:21,000 --> 00:01:28,000
+No financial verdict. No explanation. Support takes over,
+instead of reporting a provider outage.
+
+13
+00:01:28,000 --> 00:01:36,000
+Restore that grant in a fresh sandbox. The original
+file hash matches, and all three checks return.
+
+14
+00:01:36,000 --> 00:01:45,000
+Across eighteen live cases, one request handled three
+lookups each time. The analyst keeps the final decision.

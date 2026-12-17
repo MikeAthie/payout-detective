@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 406" fill="none" font-family="Consolas,monospace">
+<title>Case po_1042. A completed payout and a later provider return.</title>
+<defs>
+  <linearGradient id="tan" x2=".15" y2="1"><stop stop-color="#fae2aa"/><stop offset="1" stop-color="#e5b86e"/></linearGradient>
+  <linearGradient id="front" x2=".05" y2="1"><stop stop-color="#ffebb4"/><stop offset="1" stop-color="#f2c879"/></linearGradient>
+  <linearGradient id="metal" x2="1" y2=".8"><stop stop-color="#0e2730"/><stop offset=".28" stop-color="#476161"/><stop offset=".56" stop-color="#183d41"/><stop offset=".84" stop-color="#0c2228"/><stop offset="1" stop-color="#396964"/></linearGradient>
+  <linearGradient id="glass" x2=".64" y2="1"><stop stop-color="#e5fffc" stop-opacity=".52"/><stop offset=".54" stop-color="#d4f3ea" stop-opacity=".05"/><stop offset="1" stop-color="#71bfbc" stop-opacity=".35"/></linearGradient>
+  <filter id="shadow" x="-.3" y="-.3" width="1.8" height="1.8"><feDropShadow dx="1" dy="9" stdDeviation="9" flood-color="#3c3727" flood-opacity=".19"/></filter>
+  <filter id="edge" x="-.3" y="-.3" width="1.6" height="1.6"><feDropShadow dx="1" dy="3" stdDeviation="2.5" flood-color="#6a5234" flood-opacity=".25"/></filter>
+  <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#9eb5aa" opacity=".7"/></pattern>
+  <pattern id="stripe" width="9" height="8" patternUnits="userSpaceOnUse"><path d="M0 0v8m4 0V0m2 0v8" stroke="#736043" stroke-width="1.4"/></pattern>
+</defs>
+<rect x="17" y="17" width="526" height="374" rx="90" fill="url(#dots)" opacity=".67"/>
+<g transform="rotate(-7 260 215)" filter="url(#shadow)">
+<path d="M65 318V94q0-11 11-11h119q8 0 14 8l13 16q4 4 10 4h194q9 0 9 10v198q0 12-12 12H77q-12 0-12-13Z" fill="url(#tan)" stroke="#bf9253"/>
+<path d="M78 107h118" stroke="#e1b778"/>
+<text x="84" y="100" font-size="11" font-weight="bold" fill="#725126" letter-spacing="1.8">PO_1042</text>
+<rect x="84" y="120" width="330" height="195" rx="4" fill="#fffbf0" stroke="#c8bdab"/>
+<g transform="rotate(-4 147 176)" filter="url(#edge)">
+<rect x="96" y="67" width="209" height="230" rx="4" fill="#eff6ed" stroke="#b2c3b7"/>
+<text x="114" y="97" font-size="12" font-weight="bold" letter-spacing="1.6" fill="#35545a">DASHBOARD</text>
+<text x="114" y="118" font-size="11" fill="#596f72">14 DEC  /  10:00 UTC</text>
+<path d="M114 130h166" stroke="#afc1b7" stroke-dasharray="4 3"/>
+<g transform="translate(114 144)">
+<circle cx="9" cy="9" r="9" fill="#147559"/>
+<path d="m5 9 3 3 5-6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+<text x="25" y="15" font-size="17" font-weight="bold" letter-spacing=".7" fill="#07664f">COMPLETED</text>
+<path d="M0 36h121m-121 11h78m-78 11h97m-97 11h64" stroke="#bed1c6" stroke-width="4"/>
+</g>
+</g>
+<path d="M62 213q0-11 10-11h126l18 18h220q11 0 10 11l-11 97q-1 11-11 11H75q-11 0-11-11Z" fill="url(#front)" stroke="#cea25b" filter="url(#edge)"/>
+<path d="M77 321h344" stroke="#d5a454"/><rect x="95" y="249" width="110" height="33" fill="url(#stripe)"/>
+<text x="95" y="299" fill="#705839" font-size="11.5" letter-spacing="1.4">CASE / 1042</text>
+<path d="M75 230v73" stroke="#ebbb6c" stroke-width="2"/>
+</g>
+<g transform="rotate(8 347 187)" filter="url(#shadow)">
+<path d="M242 42h194v266l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6-8-6-10 6Z" fill="#fffefa" stroke="#d6d5cd"/>
+<text x="262" y="78" font-size="14" font-weight="bold" letter-spacing="1.5" fill="#173e45">PROVIDER LOG</text>
+<text x="262" y="98" font-size="12" fill="#536970">16 DEC  /  09:00 UTC</text>
+<path d="M262 114h149M262 267h149" stroke="#9db3b1" stroke-dasharray="4 3"/>
+<text x="262" y="137" fill="#567374" font-size="13">REF  pid_7K2M</text>
+<path d="M264 246h98m-98 9h128" stroke="#e6edeb" stroke-width="4"/>
+<path d="M399 71V43a10 10 0 0 1 20 0v39a7 7 0 0 1-14 0V46a4 4 0 0 1 8 0v26" stroke="#577274" stroke-width="3.5" stroke-linecap="round" filter="url(#edge)"/>
+</g>
+<g transform="rotate(-9 345 202)" fill="#c94b30" stroke="#c94b30">
+<rect x="278" y="180" width="134" height="45" rx="5" fill="none" stroke-width="3"/>
+<path d="M284 186h121m-121 33h121"/>
+<text x="345" y="210" text-anchor="middle" stroke="none" font-weight="bold" letter-spacing=".5" font-size="24">RETURNED</text>
+</g>
+<g filter="url(#shadow)">
+<g transform="translate(346 201) rotate(-44)">
+<rect x="-11" y="82" width="22" height="42" rx="3" fill="#b68340" stroke="#936328"/>
+<rect x="-20" y="111" width="40" height="119" rx="17" fill="url(#metal)" stroke="#12272a" stroke-width="2"/>
+<rect x="-21" y="109" width="42" height="14" rx="4" fill="#d3a460" stroke="#805f39"/>
+<path d="M-18 114h36" stroke="#ffe9ac" stroke-width="3"/>
+<path d="M-11 135v69" stroke="#81aaa2" opacity=".5" stroke-linecap="round" stroke-width="4"/>
+</g>
+<circle cx="346" cy="201" r="93" fill="url(#glass)" stroke="#0f262b" stroke-width="12"/>
+<circle cx="346" cy="199" r="93" stroke="url(#metal)" stroke-width="11"/>
+<circle cx="346" cy="199" r="86" stroke="#b7914c" stroke-width="3"/>
+<path d="M266 175a85 85 0 0 1 96-57" stroke="#fff" stroke-width="5" opacity=".84" stroke-linecap="round"/>
+<path d="M286 132a92 92 0 0 1 107-10" stroke="#88a29f" stroke-width="2" stroke-linecap="round"/>
+</g>
+<path d="m462 156 18-15m-10 32 26-3m-26 22 20 9" stroke="#c85a35" stroke-width="4" stroke-linecap="round"/>
+</svg>

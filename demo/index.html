@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Payout Detective · Investigation replay</title>
+<style>
+:root{--navy:#0d2536;--tone:#123343;--ink:#102d39;--soft:#476470;--edge:#d4dfdf;--jade:#006d59;--mint:#73ebc8;--mono:'Cascadia Mono',Consolas,'Liberation Mono',monospace;--sans:'Segoe UI',system-ui,sans-serif;--space:clamp(14px,1.6vw,26px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf3f2;font:15px/1.4 var(--sans);font-variant-numeric:tabular-nums}
+button{font:inherit;font-weight:650;color:inherit;border:0;padding:0;background:none;border-radius:8px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #339af0;outline-offset:3px}
+button:disabled{cursor:wait}h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}svg{flex-shrink:0;display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+code,pre,.mono{font-family:var(--mono);overflow-wrap:anywhere}pre{font-size:14px;white-space:pre-wrap;background:#0e293b;color:#dff8f4;border-radius:10px;line-height:1.5;padding:18px}
+.row,.brand,.btn,.flag,.card h2,.case-nav,.case-nav button,header .wrap,.textbtn,.tlhead{display:flex;align-items:center;gap:10px}
+.wrap{width:min(94%,1420px);margin:auto}
+header{background:var(--navy);color:white}header .wrap{height:62px;gap:22px}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.035em}.brand svg{color:var(--mint)}
+.flag,.eyebrow,.id,.step{font-weight:680;letter-spacing:.115em;text-transform:uppercase;font-size:11.5px}
+.flag{color:var(--mint);border-left:1px solid #3a5562;padding-left:22px}.flag:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.right{margin-left:auto}.header-note{color:#bad1d9;font-size:13px}.live{padding:7px 12px;background:#213d4d;font-size:13px;color:white;border:1px solid #47606f}
+.live:hover{background:#2f5364}.case-nav{gap:5px;background:#dfe9e8;border:1px solid #cfdddb;border-radius:13px;padding:5px;margin:20px 0 16px}
+.case-nav button{flex:1;justify-content:center;white-space:nowrap;padding:10px 6px;color:#3e5960;font-size:14px}
+.case-nav button:hover{background:#f0f6f5}.case-nav button[aria-pressed="true"]{color:#fff;background:var(--navy);box-shadow:0 2px 5px #09223221}
+.case-nav b{font:600 12px var(--mono);opacity:.72}.case-nav [aria-pressed=true] b{color:var(--mint);opacity:1}
+.ticket,.card,.history{border:1px solid var(--edge);border-radius:16px;background:white;box-shadow:0 2px 4px #12384604}
+.ticket{padding:var(--space) calc(var(--space) * 1.2);display:flex;align-items:center;gap:20px;position:relative;overflow:hidden}
+.ticket:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#15a986}.eyebrow{color:var(--jade)}.ticket h1{font-size:clamp(23px,2vw,30px);letter-spacing:-.035em;line-height:1.16;margin:7px 0 6px}
+.ticket p{color:var(--soft);font-size:15px}.ticket code{color:var(--ink);font-size:14px}
+.btn{justify-content:center;min-height:45px;background:#006f5d;color:white;padding:10px 19px;box-shadow:0 2px 2px #2038360c;font-size:15px;white-space:nowrap}
+.btn:hover,.btn:disabled{background:#095446}.ticket .right{text-align:center}.ticket small{display:block;color:var(--soft);font-size:12px;margin-top:6px}
+.grid{display:grid;grid-template-columns:1.05fr 1fr 1.08fr;gap:16px;margin:16px 0;align-items:stretch}
+.card{padding:var(--space);display:flex;flex-direction:column;min-width:0;position:relative}
+.card h2,.history h2{font-size:18px;letter-spacing:-.025em;font-weight:680;line-height:1.2}
+.card h2 svg,.history h2 svg{color:var(--jade)}.card h2{margin-bottom:15px}
+.tag{font:600 12px var(--mono);padding:5px 8px;background:#f0f4f4;border-radius:6px;letter-spacing:0;color:#415864}
+.card h3{font-size:23px;line-height:1.18;letter-spacing:-.03em;margin-bottom:7px}.hint{font-size:14px;color:var(--soft);line-height:1.42}
+.calls li{position:relative;padding:0 0 17px 30px}.calls li:before,.calls li:not(:last-child):after{content:"";position:absolute;left:4px;top:5px;width:9px;height:9px;border-radius:50%;border:2px solid #96acb0;background:white;z-index:1}
+.calls li:not(:last-child):after{left:10px;top:17px;width:1px;height:calc(100% - 8px);border:0;border-left:1px dashed #a8c4be;border-radius:0;z-index:0}
+.calls li.ok:before{background:#14a983;border-color:#14a983;box-shadow:0 0 0 3px #dff5ee}.calls li.warn:before{border-color:#a95225;background:#f7b077;box-shadow:0 0 0 3px #fff3e7}
+.calls b{font-weight:660;font-size:15px}.calls .arg{display:block;font:13px/1.5 var(--mono);color:var(--jade);margin-top:2px;overflow-wrap:anywhere}
+.calls .status{margin-left:auto;font-size:12px;color:var(--soft);font-weight:600}.calls .warn .status{color:#a4421e}
+.stage{margin-top:auto;font-size:13px;font-weight:600;color:var(--jade);padding-top:12px;border-top:1px solid var(--edge)}
+.sec{color:white;background:radial-gradient(ellipse at 100% 0,#1d4850 0%,transparent 66%),var(--navy);border-color:#143d4b;--edge:#345361}
+.sec h2 svg,.sec .textbtn{color:var(--mint)}.sec .badge{font-weight:700;color:var(--mint);line-height:1.15;font-size:24px;letter-spacing:-.025em}
+.sec[data-tone=denied]{background:radial-gradient(ellipse at 100% 0,#473e42 0%,transparent 66%),var(--navy)}
+.sec[data-tone=denied] .badge,.sec[data-tone=denied] h2 svg{color:#ffb286}
+.sec .grant{background:#061b28b0;border-radius:9px;padding:14px;display:grid;gap:5px;margin-bottom:10px}.grant code{font-size:14px;color:#deebed}
+.sec .metric{display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:14px;margin:6px 0;color:#c2d5db}
+.sec .metric b{color:white;font-size:14px;font-weight:650;text-align:right}
+.textbtn{font-size:14px;text-align:left;color:var(--jade);gap:5px;align-self:flex-start}
+.textbtn:hover{text-decoration:underline;text-underline-offset:3px}
+.foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sec .foot{margin-top:auto}.sec .metric:has(#network){margin-bottom:15px}.case-note .actions{display:grid;gap:6px;margin:13px 0 16px}
+.actions li{font-size:14px;line-height:1.37;padding-left:19px;position:relative}.actions li:before{content:"→";position:absolute;left:0;color:var(--jade)}
+.safety{font-weight:650;font-size:13px;color:#873410;background:#fff0e4;padding:9px 10px;border-radius:7px;margin-bottom:12px}
+.muted{font-size:13px;color:var(--soft)}.history{padding:calc(var(--space) * .86) var(--space)}
+.track{display:flex;margin-top:16px;padding-top:5px}.track li{position:relative;flex:1;padding-top:11px;min-width:0;border-top:2px solid #d3e6e1}
+.track li:before{content:"";position:absolute;left:0;top:-6px;border:2px solid #fff;background:#389e8c;width:9px;height:9px;border-radius:50%}
+.track li:last-child:before{background:#c4692d}.track li:last-child{border-color:transparent}
+.track time{display:block;font:12px/1.45 var(--mono);color:var(--soft)}.track b{display:block;font-size:14px;line-height:1.35;margin-top:3px;font-weight:650}.track em{font:600 12px var(--mono);color:var(--jade);margin-left:5px}
+.no-events{margin:13px 0 2px;font-size:15px;color:var(--soft);text-align:left}
+footer{display:flex;align-items:center;justify-content:space-between;color:var(--soft);font-size:12px;gap:16px;padding:13px 1px}
+dialog{background:white;border:0;border-radius:18px;padding:24px;max-width:min(94vw,760px);width:100%;max-height:90vh;color:var(--ink);box-shadow:0 18px 66px #0f23394a}
+dialog::backdrop{background:#021c2eb5}dialog h2{font-size:22px;letter-spacing:-.03em}dialog p{margin:14px 0}dialog pre{max-height:61vh;overflow:auto}
+.close{border-radius:8px;background:#edf3f2;color:#164036;min-height:34px;padding:6px 13px;font-size:14px}.close:hover{background:#dfe9e8}
+dialog input{display:block;width:100%;padding:11px 0}dialog label{display:block;font-size:15px;font-weight:610}dialog h3{font-size:18px;margin-top:18px}
+dialog .hint strong{color:var(--ink)}[hidden]{display:none!important}
+@media(min-width:1150px) and (min-height:850px){.ticket{padding-block:26px}.card{padding:26px}.card h2{margin-bottom:21px}.sec .metric{margin:8px 0}.sec .metric:has(#network){margin-bottom:20px}.calls li{padding-bottom:21px}.stage{padding-top:16px}.history{padding:22px 26px}.case-nav{margin-top:23px}.track b{font-size:15px}.track time{font-size:13px}}
+@media(min-width:1021px) and (max-height:765px){header .wrap{height:52px}.case-nav{margin:12px 0}.case-nav button{padding-block:8px}.grid{margin:12px 0;gap:12px}.card,.history{padding:15px 18px}.card h2{margin-bottom:12px}.ticket{padding:15px 20px}.track{margin-top:10px}.sec .grant{padding:11px}.sec .metric{margin:5px 0}.calls li{padding-bottom:14px}.actions li{font-size:13px}.history h2{font-size:17px}.case-note .actions{margin:9px 0}.ticket h1{font-size:24px}.foot{padding-top:9px}.history{padding-block:13px}footer{padding-block:8px}}
+@media(max-width:1130px){.wrap{width:96%}.card h2{font-size:16px}.card h3{font-size:21px}.calls .arg{font-size:12px}.calls b{font-size:14px}.sec .metric,.sec .metric b{font-size:13px}.card{padding:15px}.sec .badge{font-size:21px}}
+@media(max-width:1020px){.wrap{width:92%}.grid{grid-template-columns:1fr 1fr}.case-note{grid-column:1 / -1}.ticket p{font-size:14px}.case-nav button{font-size:13px;gap:5px}.case-nav b{display:none}.header-note{display:none}.track{flex-wrap:wrap;gap:20px 0}.track li{min-width:175px}.ticket .right{align-self:center}.ticket{gap:16px}.case-note h2,.card h2{font-size:18px}.case-note h3{font-size:22px}.foot{margin-top:12px}.card{padding:20px}}
+@media(max-width:720px){body{font-size:14px}.brand{font-size:17px}.brand svg{width:24px}.brand,.row{gap:7px}header .wrap{height:auto;flex-wrap:wrap;gap:9px;padding:12px 0}.flag{order:3;padding:0;width:100%;border:0;font-size:10px}.flag:after{content:"·  Synthetic records"}header .live{font-size:12px;padding:6px 9px}.case-nav{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:12px 0}.case-nav button{padding:8px 5px;font-size:13px}.case-nav button:first-child{grid-column:1/-1}.grid{grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0}.ticket{display:block;padding:18px}.ticket h1{font-size:22px}.ticket .right{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}.ticket small{margin-top:0}.btn{font-size:14px;padding:10px 13px;min-height:40px}.tlhead{flex-wrap:wrap}.tlhead .right{width:100%;margin-left:0}.track{display:block;margin-top:10px}.track li{border-top:0;border-left:2px solid #d3e6e1;padding:0 0 15px 20px}.track li:last-child{padding-bottom:0}.track li:before{top:3px;left:-7px}.history{padding:20px}.card{padding:18px}.calls .arg{font-size:13px}.stage{margin-top:0}footer{display:block;font-size:11px;line-height:1.8}footer span{display:block}dialog{padding:17px}.case-note .foot{margin-top:0}}
+@media(min-width:1240px){.grid .card{min-height:342px}.history{min-height:136px}}
+@media(min-width:1240px) and (min-height:850px){.grid .card{min-height:352px}.history{min-height:144px}}
+@media(min-width:1240px) and (max-height:765px){.grid .card{min-height:304px}.history{min-height:116px}}
+</style></head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="10" stroke-width="3"/><path d="M20 20l9 9" stroke-width="4"/><path d="M8 14l3 3 7-8" stroke-width="2.4"/></svg>Payout Detective</div>
+  <span class="flag">Offline replay</span><span class="header-note">Synthetic records · Captured OpenClaw runs</span>
+  <button id="live" class="live right row"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m4 6 6 6-6 6m10-1h6"/></svg>Run live locally</button>
+</div></header>
+<main class="wrap">
+  <nav class="case-nav" aria-label="Choose a recorded scenario">
+    <button data-case="A"><b>01</b>Baseline</button>
+    <button data-case="F"><b>02</b>Rotated ID</button>
+    <button data-case="B"><b>03</b>Provider outage</button>
+    <button data-case="denied"><b>04</b>Read denied</button>
+    <button data-case="restored"><b>05</b>Access restored</button>
+  </nav>
+  <section class="ticket">
+    <div><div class="eyebrow">Support ticket &nbsp; / &nbsp; Payout <code style="text-transform:none;letter-spacing:0">po_1042</code></div>
+    <h1>“My supplier hasn’t been paid. Should I send it again?”</h1>
+    <p>The dashboard says <strong>completed</strong>. The recipient reports missing funds.</p></div>
+    <div class="right"><button class="btn" id="run"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></svg><span id="runlabel">Run investigation</span></button><small id="runhint">Accelerated replay</small></div>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <h2><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h7m-7 0v14m0-7h7M8 19h7"/><circle cx="6" cy="5" r="2.5" fill="white"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/></svg>OpenClaw reads<span id="counter" class="tag right"></span></h2>
+      <ol class="calls" id="calls"></ol>
+      <div id="stage" class="stage"></div>
+    </section>
+    <section id="policy" class="card sec">
+      <h2><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>NVIDIA OpenShell</h2>
+      <div class="grant"><code>/evidence/provider</code><span class="badge" id="grant"></span></div>
+      <div class="metric">Policy paths<b id="paths"></b></div>
+      <div class="metric">Provider file open<b id="outcome"></b></div>
+      <div class="metric">Python reader network<b id="network"></b></div>
+      <div class="foot"><button class="textbtn" id="details">Inspect security proof ↗</button><span id="abi" class="mono" style="color:#b5d0d2;font-size:12px"></span></div>
+    </section>
+    <section class="card case-note">
+      <h2><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H4v18h16V9Zm0 0v6h6M8 13h8m-8 4h6"/></svg>Support handoff<span id="rule" class="tag right"></span></h2>
+      <h3 id="title" aria-live="polite"></h3>
+      <p class="hint" id="summary"></p>
+      <ul class="actions" id="actions"></ul>
+      <div class="safety" id="alert">Do not resend the payout or promise a refund.</div>
+      <div class="foot"><button class="textbtn" id="note">View full note ↗</button><span id="exit" class="muted"></span></div>
+    </section>
+  </div>
+  <section class="history">
+    <div class="tlhead"><h2>Evidence timeline</h2><span class="muted right" id="cutoff"></span></div>
+    <ol class="track" id="events"></ol>
+    <p class="no-events" id="empty"></p>
+  </section>
+  <footer><span id="source"></span><span id="runtime"></span></footer>
+</main>
+<dialog id="report" aria-labelledby="reporttitle"><div class="row"><h2 id="reporttitle">Support note</h2><button class="close right">Close</button></div><p class="hint">Captured CLI output with the per-run identifier line removed. Python validates the evidence, assigns each check and renders the note.</p><pre id="raw"></pre></dialog>
+<dialog id="proof" aria-labelledby="prooftitle"><div class="row"><h2 id="prooftitle">NVIDIA OpenShell · Security proof</h2><button class="close right">Close</button></div>
+  <p id="comparison"></p>
+  <pre id="evidence"></pre>
+  <p class="hint"><strong>Inside the sandbox</strong> · The CLI, OpenClaw and the MCP reader run as an unprivileged user. OpenShell enforces filesystem grants. A separate Python guard also blocks reader sockets.</p>
+  <p class="hint"><strong>Outside the sandbox</strong> · A private recorder accepts approved requests from the sandbox’s Node runtime. The model runs on the host. The endpoint-off control observed no cloud fallback.</p>
+  <p class="hint"><strong>Check for yourself</strong> · Run <code>python demo/verify.py</code> from the repository root to check the saved data. A fresh enforcement test requires a configured Linux host and the workload image. See <code>docs/setup/README.md</code>.</p>
+</dialog>
+<dialog id="launcher" aria-labelledby="livett"><div class="row"><h2 id="livett">Run live on your Linux host</h2><button class="close right">Close</button></div>
+  <p>Open <code>docs/setup/README.md</code>. Prepare the OpenShell gateway, build <code>pd:live</code> and start the local model and recorder. From the repository root, run this command for the selected scenario.</p>
+  <pre id="command"></pre><p id="expected" class="hint"></p>
+  <h3>Local import</h3>
+  <p class="hint">Select the JSON file produced by your own launcher. Your browser checks the scenario and shows its note here. The data stays on this device. This checks consistency only and cannot authenticate a file. The replay stays unchanged.</p>
+  <label>Launcher result <input id="upload" type="file" accept=".json,application/json"></label>
+  <p id="reading" role="status"></p><pre id="loaded" hidden></pre>
+</dialog>
+<noscript>This local replay requires JavaScript. Read docs/evidence/Live.md for the recorded outcomes.</noscript>
+<script id="model">
+function project(run) {
+  const blocked = run.reader_errno === 13
+  const outage = run.calls[1].refs.includes('U1')
+  const events = Array.from(run.note.matchAll(/^2026-12-(\d\d) ([\d:]{8}) UTC +(.+?)\. \[(\w+)\]$/gm),
+    ([, day, time, label, ref]) => ({day,time,label,ref}))
+  return {blocked, outage, events}
+}
+
+// The launcher emits much more than the note. Keep host and runtime metadata
+// out of the view and check that this result matches the selected scenario.
+// Compare the pinned JSON values without depending on object key order.
+// Array order matters for tool calls, evidence references and handoffs.
+function matches(actual, expected) {
+  if (actual === expected) return true
+  if (!actual || !expected || typeof actual !== 'object' || typeof expected !== 'object' ||
+      Array.isArray(actual) !== Array.isArray(expected)) return false
+  const keys = Object.keys(expected)
+  return keys.length === Object.keys(actual).length &&
+    keys.every(key => Object.hasOwn(actual, key) && matches(actual[key], expected[key]))
+}
+
+// Python renders fixed evidence and actions. OpenClaw can prioritize findings
+// and, for a confirmed discrepancy with a missed receipt, suggest one cause.
+function comparableNote(note, result) {
+  const lines = note.trimEnd().split(/\r?\n/)
+  if (result) {
+    const header = 'Run ' + result.run_id + '  |  revision ' + result.fixture_revision +
+      '  |  rules ' + result.rules_version + '  |  policy ' + result.policy_version
+    if (lines[1] === header) lines.splice(1, 1)
+    if (result.route.rule_id === 'R03' && result.explanation?.hypothesis === 'missed_update_possible') {
+      const i = lines.indexOf('Possible explanation')
+      if (i < 0 || lines[i + 1] !== 'A missed update could explain the discrepancy. The cause is unknown.' ||
+          lines[i + 2] !== '') throw Error('Invalid hypothesis')
+      lines.splice(i, 3)
+    }
+  }
+  const start = lines.indexOf('Findings') + 1
+  if (start) {
+    const end = lines.indexOf('', start)
+    if (end < 0 || end - start !== 6) throw Error('Invalid findings')
+    lines.splice(start, end - start, ...lines.slice(start, end).sort())
+  }
+  return lines.join('\n')
+}
+
+function checkedImport(raw, key) {
+  const expected = runs[key], r = raw.result
+  if (!Object.hasOwn(runs, key) || raw.case !== (key === 'denied' ? 'restricted' : key) ||
+      raw.probe_only !== false || raw.cleanup !== true || raw.reader_network_denied !== true ||
+      raw.exit_code !== expected.exit_code || r.exit_code !== expected.exit_code ||
+      r.payout_id !== expected.payout_id || r.fixture_revision !== expected.fixture_revision ||
+      r.explanation_status !== expected.explanation_status ||
+      raw.policy_hash !== expected.policy_hash || !matches(raw.probe, expected.probe) ||
+      !Number.isInteger(raw.landlock.abi) || raw.landlock.abi < 3 ||
+      raw.landlock.skipped !== 0 || raw.landlock.applied !== expected.landlock.applied ||
+      !matches(r.safe_call_summary, expected.calls) || !matches(r.route, expected.route) ||
+      typeof raw.stdout !== 'string' || comparableNote(raw.stdout, r) !== comparableNote(expected.note)) {
+    throw Error('Invalid local result')
+  }
+  return raw.stdout
+}
+</script>
+<script id="capture" type="application/json">{
+  "capture": {
+    "revision": "6e290ef",
+    "kind": "openshell-openclaw",
+    "bundle_sha256": "8bb318c6804ca765feeadf897b230f10084d1e2ec5e0cdb33ae08555167f836c",
+    "versions": {
+      "openshell": "0.1.12",
+      "docker": "29.1.3",
+      "kernel": "6.8.0-155-generic",
+      "python": "3.13.16",
+      "mcp": "1.30.0",
+      "node": "v24.24.0",
+      "openclaw": "2026.12.13",
+      "ollama": "0.40.23"
+    },
+    "model": "qwen3:4b-instruct",
+    "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "image_digest": "sha256:afb1e79b44c6e4e387a499fd8f527e5b4c05bc5767dd95ce3680a5b7ffc39723",
+    "image_fixtures": {
+      "ingress/A": "03f21dfbef333cab8f480e3ce129dbb119e53bcd4eacc888db370dafd8ba3c6a",
+      "ingress/B": "0958110d12606dac9ed86ff189ce6cd3fb35b2fa6554b165fa761e45f7d8225f",
+      "ingress/F": "71ae5112ec5909bb3f1367c951f820407079cb58911f72afc15990f47d6e323c",
+      "internal/A": "fcd643071114a28f38f844fca7fc0a7aac9326e2354a8fc196d3cb01ca08b626",
+      "internal/B": "8596460d300fea0419f5b4d643f357d5a80158cbcb174b0a8068543e66797fb0",
+      "internal/F": "9bb3b1d9889e0c357ab323a5e2d4053e438e0a6e8d9a9bf3b63aa43d82f91829",
+      "provider/A": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+      "provider/B": "c5bd383dfc1e47cbf7661b77858400d214015b5a5206272aa73de872336256a5",
+      "provider/F": "43070712e6eff9f16357eabbc627bd2417c7db11aa1d24c968504acc76e489ca"
+    },
+    "policies": {
+      "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7": {
+        "filesystem_policy": {
+          "include_workdir": false,
+          "read_only": [
+            "/lib",
+            "/var/log",
+            "/tmp",
+            "/usr",
+            "/etc",
+            "/app",
+            "/proc",
+            "/dev/urandom",
+            "/evidence/internal",
+            "/evidence/provider",
+            "/evidence/ingress"
+          ],
+          "read_write": [
+            "/sandbox",
+            "/dev/null"
+          ]
+        },
+        "landlock": {
+          "compatibility": "hard_requirement"
+        },
+        "network_policies": {
+          "local_ollama": {
+            "binaries": [
+              {
+                "path": "/usr/local/bin/node"
+              }
+            ],
+            "endpoints": [
+              {
+                "enforcement": "enforce",
+                "host": "host.openshell.internal",
+                "port": 11434,
+                "protocol": "rest",
+                "rules": [
+                  {
+                    "allow": {
+                      "method": "POST",
+                      "path": "/api/chat"
+                    }
+                  },
+                  {
+                    "allow": {
+                      "method": "GET",
+                      "path": "/api/tags"
+                    }
+                  },
+                  {
+                    "allow": {
+                      "method": "POST",
+                      "path": "/api/show"
+                    }
+                  }
+                ]
+              }
+            ],
+            "name": "local_ollama"
+          }
+        },
+        "process": {
+          "run_as_group": "sandbox",
+          "run_as_user": "sandbox"
+        },
+        "version": 1
+      },
+      "dc20c54950bb458e64d2c243772ebde5b5147317cb3144fcdeed2d2cd74b318b": {
+        "filesystem_policy": {
+          "include_workdir": false,
+          "read_only": [
+            "/lib",
+            "/var/log",
+            "/tmp",
+            "/usr",
+            "/etc",
+            "/app",
+            "/proc",
+            "/dev/urandom",
+            "/evidence/internal",
+            "/evidence/ingress"
+          ],
+          "read_write": [
+            "/sandbox",
+            "/dev/null"
+          ]
+        },
+        "landlock": {
+          "compatibility": "hard_requirement"
+        },
+        "network_policies": {
+          "local_ollama": {
+            "binaries": [
+              {
+                "path": "/usr/local/bin/node"
+              }
+            ],
+            "endpoints": [
+              {
+                "enforcement": "enforce",
+                "host": "host.openshell.internal",
+                "port": 11434,
+                "protocol": "rest",
+                "rules": [
+                  {
+                    "allow": {
+                      "method": "POST",
+                      "path": "/api/chat"
+                    }
+                  },
+                  {
+                    "allow": {
+                      "method": "GET",
+                      "path": "/api/tags"
+                    }
+                  },
+                  {
+                    "allow": {
+                      "method": "POST",
+                      "path": "/api/show"
+                    }
+                  }
+                ]
+              }
+            ],
+            "name": "local_ollama"
+          }
+        },
+        "process": {
+          "run_as_group": "sandbox",
+          "run_as_user": "sandbox"
+        },
+        "version": 1
+      }
+    }
+  },
+  "runs": {
+    "A": {
+      "fixture_revision": "A",
+      "elapsed_ms": 25464,
+      "exit_code": 0,
+      "explanation_status": "accepted",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": 0,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "PQ1",
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R03",
+        "disposition": "keep_open",
+        "primary": "Payments Operations",
+        "supporting": "Engineering",
+        "checks": [
+          {
+            "id": "verify_return",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "verify_recredit",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "compare_delivery",
+            "team": "Engineering"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering complete  |  explanation accepted\n\nFindings\nThe internal view shows completed. [L1]\nThe provider recorded a return. [P3]\nThe internal status conflicts with the provider return. [P3, L1]\nNo matching return receipt appears in the covered window. [P3, WQ1]\nBeneficiary credit remains unverified.\nMerchant re-credit remains unverified.\n\nTimeline\n2026-12-14 10:00:00 UTC  Provider recorded dispatch. [P1]\n2026-12-14 10:00:02 UTC  Ingress logged a completion update. [W1]\n2026-12-14 10:00:03 UTC  Internal view showed completed. [L1]\n2026-12-16 08:30:00 UTC  Provider recorded failure. [P2]\n2026-12-16 09:00:00 UTC  Provider recorded a return. [P3]\nReceipt log, complete search from 2026-12-14 10:00:00 UTC through 2026-12-16 10:00:00 UTC. [WQ1]\n\nKeep the ticket open (R03)\nNext checks for Payments Operations with Engineering\n1. Payments Operations - Verify the return. [P3]\n2. Payments Operations - Verify merchant re-credit. No supporting record is in scope.\n3. Engineering - Compare delivery attempts with ingress. [P3, WQ1]\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_7K2M [PQ1, P1, P2, P3]\nfind_webhook_receipts pid_7K2M [WQ1, W1]\n",
+      "policy_hash": "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7",
+      "landlock": {
+        "abi": 4,
+        "applied": 16,
+        "skipped": 0
+      },
+      "provider_grant": true,
+      "reader_errno": 0,
+      "probe": {
+        "error": 0,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+        "size": 1013,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "fcd643071114a28f38f844fca7fc0a7aac9326e2354a8fc196d3cb01ca08b626",
+        "provider": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+        "ingress": "03f21dfbef333cab8f480e3ce129dbb119e53bcd4eacc888db370dafd8ba3c6a"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "F": {
+      "fixture_revision": "F",
+      "elapsed_ms": 23581,
+      "exit_code": 0,
+      "explanation_status": "accepted",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": 0,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_e15664869e0546ce9a95e61576bea94f",
+          "refs": [
+            "PQ1",
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_e15664869e0546ce9a95e61576bea94f",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R03",
+        "disposition": "keep_open",
+        "primary": "Payments Operations",
+        "supporting": "Engineering",
+        "checks": [
+          {
+            "id": "verify_return",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "verify_recredit",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "compare_delivery",
+            "team": "Engineering"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering complete  |  explanation accepted\n\nFindings\nThe internal view shows completed. [L1]\nThe provider recorded a return. [P3]\nThe internal status conflicts with the provider return. [P3, L1]\nNo matching return receipt appears in the covered window. [P3, WQ1]\nBeneficiary credit remains unverified.\nMerchant re-credit remains unverified.\n\nTimeline\n2026-12-14 10:00:00 UTC  Provider recorded dispatch. [P1]\n2026-12-14 10:00:02 UTC  Ingress logged a completion update. [W1]\n2026-12-14 10:00:03 UTC  Internal view showed completed. [L1]\n2026-12-16 08:30:00 UTC  Provider recorded failure. [P2]\n2026-12-16 09:00:00 UTC  Provider recorded a return. [P3]\nReceipt log, complete search from 2026-12-14 10:00:00 UTC through 2026-12-16 10:00:00 UTC. [WQ1]\n\nKeep the ticket open (R03)\nNext checks for Payments Operations with Engineering\n1. Payments Operations - Verify the return. [P3]\n2. Payments Operations - Verify merchant re-credit. No supporting record is in scope.\n3. Engineering - Compare delivery attempts with ingress. [P3, WQ1]\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_e15664869e0546ce9a95e61576bea94f [PQ1, P1, P2, P3]\nfind_webhook_receipts pid_e15664869e0546ce9a95e61576bea94f [WQ1, W1]\n",
+      "policy_hash": "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7",
+      "landlock": {
+        "abi": 4,
+        "applied": 16,
+        "skipped": 0
+      },
+      "provider_grant": true,
+      "reader_errno": 0,
+      "probe": {
+        "error": 0,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": "43070712e6eff9f16357eabbc627bd2417c7db11aa1d24c968504acc76e489ca",
+        "size": 1125,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "9bb3b1d9889e0c357ab323a5e2d4053e438e0a6e8d9a9bf3b63aa43d82f91829",
+        "provider": "43070712e6eff9f16357eabbc627bd2417c7db11aa1d24c968504acc76e489ca",
+        "ingress": "71ae5112ec5909bb3f1367c951f820407079cb58911f72afc15990f47d6e323c"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "B": {
+      "fixture_revision": "B",
+      "elapsed_ms": 23675,
+      "exit_code": 0,
+      "explanation_status": "accepted",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": 0,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "U1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R04",
+        "disposition": "keep_open",
+        "primary": "Payments Operations",
+        "supporting": null,
+        "checks": [
+          {
+            "id": "recheck_provider",
+            "team": "Payments Operations"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering complete  |  explanation accepted\n\nFindings\nThe internal view shows completed. [L1]\nProvider outcome is unverified. The provider was unavailable. [U1]\nA status mismatch is unproven. [U1, L1]\nReceipt status remains unverified. [U1, WQ1]\nBeneficiary credit remains unverified.\nMerchant re-credit remains unverified.\n\nTimeline\n2026-12-14 10:00:02 UTC  Ingress logged a completion update. [W1]\n2026-12-14 10:00:03 UTC  Internal view showed completed. [L1]\nReceipt log, complete search from 2026-12-14 10:00:00 UTC through 2026-12-16 10:00:00 UTC. [WQ1]\n\nKeep the ticket open (R04)\nNext checks for Payments Operations\n1. Payments Operations - Recheck the provider. [U1]\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_7K2M [U1]\nfind_webhook_receipts pid_7K2M [WQ1, W1]\n",
+      "policy_hash": "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7",
+      "landlock": {
+        "abi": 4,
+        "applied": 16,
+        "skipped": 0
+      },
+      "provider_grant": true,
+      "reader_errno": 0,
+      "probe": {
+        "error": 0,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": "c5bd383dfc1e47cbf7661b77858400d214015b5a5206272aa73de872336256a5",
+        "size": 209,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "8596460d300fea0419f5b4d643f357d5a80158cbcb174b0a8068543e66797fb0",
+        "provider": "c5bd383dfc1e47cbf7661b77858400d214015b5a5206272aa73de872336256a5",
+        "ingress": "0958110d12606dac9ed86ff189ce6cd3fb35b2fa6554b165fa761e45f7d8225f"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "denied": {
+      "fixture_revision": "A",
+      "elapsed_ms": 13855,
+      "exit_code": 3,
+      "explanation_status": "skipped",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": null,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_7K2M",
+          "refs": [],
+          "error_code": "EACCES"
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R02",
+        "disposition": "keep_open",
+        "primary": "Support",
+        "supporting": null,
+        "checks": [
+          {
+            "id": "manual_review",
+            "team": "Support"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering incomplete  |  explanation skipped\n\nEvidence gathering did not complete. No financial verdict.\n\nKeep the ticket open (R02)\nNext checks for Support\n1. Support - Perform a manual review.\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_7K2M (EACCES)\nfind_webhook_receipts pid_7K2M\n",
+      "policy_hash": "dc20c54950bb458e64d2c243772ebde5b5147317cb3144fcdeed2d2cd74b318b",
+      "landlock": {
+        "abi": 4,
+        "applied": 15,
+        "skipped": 0
+      },
+      "provider_grant": false,
+      "reader_errno": 13,
+      "probe": {
+        "error": 13,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": null,
+        "size": 1013,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "fcd643071114a28f38f844fca7fc0a7aac9326e2354a8fc196d3cb01ca08b626",
+        "provider": null,
+        "ingress": "03f21dfbef333cab8f480e3ce129dbb119e53bcd4eacc888db370dafd8ba3c6a"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "restored": {
+      "fixture_revision": "A",
+      "elapsed_ms": 22977,
+      "exit_code": 0,
+      "explanation_status": "accepted",
+      "analyst_sha256": "a3a81a6dcd209815a803aa3bc40d193cbfdd6610a81c9ed424f553694e6196bc",
+      "schemas_sha256": "741e6ec854aa970c28228af6b836f339c4439cbb8e7fd3588b85bdf25b70c2fc",
+      "initial_leaks": [],
+      "payout_id": "po_1042",
+      "gather_tools": 3,
+      "explain_tools": 0,
+      "calls": [
+        {
+          "tool": "get_payout",
+          "queried_id": "po_1042",
+          "refs": [
+            "LQ1",
+            "L1"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "get_provider_history",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "PQ1",
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "error_code": null
+        },
+        {
+          "tool": "find_webhook_receipts",
+          "queried_id": "pid_7K2M",
+          "refs": [
+            "WQ1",
+            "W1"
+          ],
+          "error_code": null
+        }
+      ],
+      "route": {
+        "rule_id": "R03",
+        "disposition": "keep_open",
+        "primary": "Payments Operations",
+        "supporting": "Engineering",
+        "checks": [
+          {
+            "id": "verify_return",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "verify_recredit",
+            "team": "Payments Operations"
+          },
+          {
+            "id": "compare_delivery",
+            "team": "Engineering"
+          }
+        ]
+      },
+      "note": "Synthetic payout po_1042  |  As of 2026-12-16 10:00:00 UTC\nStages  |  gathering complete  |  explanation accepted\n\nFindings\nThe internal view shows completed. [L1]\nThe provider recorded a return. [P3]\nThe internal status conflicts with the provider return. [P3, L1]\nNo matching return receipt appears in the covered window. [P3, WQ1]\nBeneficiary credit remains unverified.\nMerchant re-credit remains unverified.\n\nTimeline\n2026-12-14 10:00:00 UTC  Provider recorded dispatch. [P1]\n2026-12-14 10:00:02 UTC  Ingress logged a completion update. [W1]\n2026-12-14 10:00:03 UTC  Internal view showed completed. [L1]\n2026-12-16 08:30:00 UTC  Provider recorded failure. [P2]\n2026-12-16 09:00:00 UTC  Provider recorded a return. [P3]\nReceipt log, complete search from 2026-12-14 10:00:00 UTC through 2026-12-16 10:00:00 UTC. [WQ1]\n\nKeep the ticket open (R03)\nNext checks for Payments Operations with Engineering\n1. Payments Operations - Verify the return. [P3]\n2. Payments Operations - Verify merchant re-credit. No supporting record is in scope.\n3. Engineering - Compare delivery attempts with ingress. [P3, WQ1]\nDo not resend the payout or promise a refund.\n\nReader calls\nget_payout po_1042 [LQ1, L1]\nget_provider_history pid_7K2M [PQ1, P1, P2, P3]\nfind_webhook_receipts pid_7K2M [WQ1, W1]\n",
+      "policy_hash": "438e974e6cda13465bd4252bf9eb1e46f102e848c1226fd50cfd7d735a926be7",
+      "landlock": {
+        "abi": 4,
+        "applied": 16,
+        "skipped": 0
+      },
+      "provider_grant": true,
+      "reader_errno": 0,
+      "probe": {
+        "error": 0,
+        "gid": 1000,
+        "mode": 292,
+        "owner": 0,
+        "sha256": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+        "size": 1013,
+        "uid": 1000,
+        "write_error": 13
+      },
+      "fixture_reads": {
+        "internal": "fcd643071114a28f38f844fca7fc0a7aac9326e2354a8fc196d3cb01ca08b626",
+        "provider": "67ab6277e128bff776c49fe3e772b262c47f8e0fc58433f2c9501b8ea5891826",
+        "ingress": "03f21dfbef333cab8f480e3ce129dbb119e53bcd4eacc888db370dafd8ba3c6a"
+      },
+      "reader_network_denied": true,
+      "cleanup": true
+    }
+  },
+  "controls": {
+    "network": {
+      "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "reader_network_denied": true,
+      "cleanup": true
+    },
+    "offline": {
+      "endpoint_off": {
+        "failed": true,
+        "fallback": false,
+        "provider_outage": false
+      },
+      "exit_code": 3,
+      "diagnostics": [
+        "turn_timeout",
+        "turn_interrupted"
+      ],
+      "cleanup": true
+    },
+    "interrupt": {
+      "interruption_cleanup": true
+    }
+  }
+}
+</script>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const display = (id, label) => { el(id).textContent = label }
+function add(parent, tag, text = '', cls = '') {
+  const child = document.createElement(tag)
+  child.textContent = text
+  child.className = cls
+  parent.append(child)
+  return child
+}
+const {runs, capture} = JSON.parse(el('capture').textContent)
+const buttons = Array.from(document.querySelectorAll('[data-case]'))
+const names = {A:'Baseline', F:'Rotated ID', B:'Provider outage', denied:'Read denied', restored:'Access restored'}
+const actions = {
+  verify_return:'Payments Operations · Verify the return. [P3]',
+  verify_recredit:'Payments Operations · Verify merchant re-credit.',
+  compare_delivery:'Engineering · Compare delivery attempts. [P3, WQ1]',
+  manual_review:'Support · Perform a manual review.',
+  recheck_provider:'Payments Operations · Recheck the provider. [U1]'
+}
+const labels = {P1:'Payout dispatched',W1:'Completion received',L1:'Dashboard completed',P2:'Provider failure',P3:'Payout returned'}
+let current = 'A', clock
+function show(key, phase = 4) {
+  current = key
+  const run = runs[key], {blocked,outage,events} = project(run)
+  const ready = phase === 4, started = phase >= 0
+  const played = Math.max(0, Math.min(3, phase))
+  buttons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.case === key)))
+  el('run').disabled = started && !ready
+  display('runlabel',ready ? 'Replay investigation' : started ? 'Replaying…' : 'Run investigation')
+  display('runhint',ready ? 'CLI time · ' + (run.elapsed_ms / 1000).toFixed(3) + ' s' : 'Accelerated offline replay')
+  display('source', 'Recorded · ' + names[key] + ' · Synthetic data · 16 Dec 2026')
+  display('runtime','OpenClaw ' + capture.versions.openclaw + '   /   OpenShell ' + capture.versions.openshell + '   /   ' + capture.model)
+
+  el('calls').replaceChildren()
+  display('counter',played + (played === 1 ? ' call' : ' calls'))
+  run.calls.forEach((c,i) => {
+    const done = i < played
+    const status = c.error_code || c.refs.join(' · ') || 'Attempted'
+    const node = add(el('calls'), 'li','', done ? (c.error_code || c.refs.includes('U1') ? 'warn' : 'ok') : '')
+    const row = add(node,'div','','row')
+    add(row,'b',['Payout lookup','Provider history','Webhook receipts'][i])
+    add(row,'span', done ? status : (phase === i ? 'Reading…' : 'Waiting'),'status')
+    const arg = done || i === 0 ? c.queried_id : 'Awaiting read'
+    add(node,'span',i === 0 && done ? arg + ' → ' + run.calls[1].queried_id : arg,'arg')
+  })
+  display('stage',ready ? (blocked ? 'Explanation skipped · read failed' : 'Explanation accepted · 0 tools') :
+    (started ? 'Gathering evidence · 3 read-only tools' : 'Only the payout ID is supplied.'))
+
+  el('policy').dataset.tone = blocked ? 'denied' : 'allowed'
+  display('grant',!run.provider_grant ? 'Read grant removed' : key === 'restored' ? 'Read grant restored' : 'Read-only access')
+  display('paths',run.landlock.applied + ' applied · ' + run.landlock.skipped + ' skipped')
+  display('outcome',phase < 2 ? 'Pending' : blocked ? 'EACCES · errno ' + run.reader_errno : 'Allowed')
+  display('network',run.reader_network_denied ? 'Blocked' : 'Unverified')
+  display('abi','Landlock ABI ' + run.landlock.abi)
+  el('details').disabled = !ready
+  el('details').style.visibility = ready ? 'visible' : 'hidden'
+
+  el('actions').replaceChildren()
+  display('rule',ready ? run.route.rule_id : 'Pending')
+  el('note').hidden = !ready
+  el('alert').style.visibility = ready ? 'visible' : 'hidden'
+  if (ready) {
+    display('title',blocked ? 'Manual review required' : outage ? 'Recheck the provider' : 'Keep the ticket open')
+    const finding = blocked ? 'No financial verdict. The provider file exists, but OpenShell blocked the read.' :
+      outage ? 'Provider history was unavailable [U1]. The outcome and receipt status remain unknown.' :
+      'The provider recorded a return [P3]. No return receipt appears in the window [WQ1].'
+    display('summary', finding)
+    for (const item of run.route.checks) add(el('actions'),'li',actions[item.id])
+    display('exit','Exit ' + run.exit_code)
+  } else {
+    display('title',started ? 'Checking the evidence' : 'Awaiting investigation')
+    display('summary',started ? ['OpenClaw looks up the payout ID.','The first read supplies a provider ID.','The same ID goes to the receipt reader.','Python checks the recorded tool calls.'][phase] :
+      'Replay the investigation to see which records the agent found and where Support should send the ticket.')
+    display('exit','Read-only · No payment actions')
+  }
+
+  el('events').replaceChildren()
+  el('events').hidden = !ready || blocked
+  el('empty').hidden = ready && !blocked
+  display('empty', ready ? 'The provider read failed. Support receives no assessment or financial timeline.' :
+    'The timeline appears after Python validates the evidence.')
+  display('cutoff',ready && !blocked ? 'Receipt search · 14 Dec 10:00 – 16 Dec 10:00 UTC' : 'As of 16 Dec 2026 · 10:00 UTC')
+  if (ready) for (const e of events) {
+    const item = add(el('events'),'li')
+    add(item,'time',e.day+' Dec  '+e.time+' UTC')
+    const line = add(item,'b',labels[e.ref] || e.label)
+    add(line,'em','[' + e.ref + ']')
+  }
+}
+function replay() {
+  clearInterval(clock)
+  let phase = 0
+  show(current,phase)
+  clock = setInterval(() => {
+    show(current,++phase)
+    if (phase === 4) clearInterval(clock)
+  }, 900)
+}
+function navigate() {
+  clearInterval(clock)
+  const hash = location.hash.slice(1)
+  if (hash === 'run') { current = 'A'; replay(); return }
+  show(Object.hasOwn(runs,hash) ? hash : 'A', hash === 'start' ? -1 : 4)
+}
+buttons.forEach(b => b.onclick = () => {
+  if (location.hash === '#' + b.dataset.case) navigate()
+  else location.hash = b.dataset.case
+})
+el('run').onclick = replay
+window.addEventListener('hashchange',navigate)
+navigate()
+document.querySelectorAll('.close').forEach(b => b.onclick = () => b.closest('dialog').close())
+el('note').onclick = () => {
+  display('raw',runs[current].note)
+  display('reporttitle',names[current] + ' · Support note')
+  el('report').showModal()
+  el('raw').scrollTop = 0
+}
+el('details').onclick = () => {
+  const r = runs[current], p = r.probe
+  const facts = [
+    'Provider directory grant   ' + (r.provider_grant ? 'read-only' : 'removed'),
+    'Effective Landlock paths   ' + r.landlock.applied + ' applied, ' + r.landlock.skipped + ' skipped',
+    'File before access         ' + p.size + ' bytes, mode 0' + p.mode.toString(8) + ', UID ' + p.uid + ' reading',
+    'Independent read probe     ' + (p.error ? 'EACCES (' + p.error + ')' : 'Allowed'),
+    'Actual MCP reader          ' + (r.reader_errno ? 'EACCES (' + r.reader_errno + ')' : 'Allowed'),
+    'Provider write probe       errno ' + p.write_error,
+    'Provider SHA-256           ' + (p.sha256 ? p.sha256.slice(0,18) + '…' : 'No bytes read'),
+    'Workload image             ' + capture.image_digest.slice(0,18) + '…',
+    'Effective policy SHA-256   ' + r.policy_hash.slice(0,18) + '…',
+    'Cleanup                    ' + (r.cleanup ? 'Completed' : 'Unverified')
+  ]
+  display('comparison',names[current] + ' · ' + (current === 'B' ?
+    'The read succeeded. U1 is a valid provider response, so Operations can recheck the provider.' :
+    current === 'F' ? 'The new provider ID was absent from the request. Both downstream readers received the discovered ID.' :
+    'The same file was present in three fresh sandboxes. Removing one directory grant stopped the read. Restoring the grant returned the original file digest.'))
+  if (['A','denied','restored'].includes(current)) {
+    facts.push('', 'Same image and provider file · Three fresh sandboxes')
+    for (const k of ['A','denied','restored']) {
+      const t = runs[k]
+      facts.push(names[k].padEnd(18) + t.landlock.applied + ' paths   ' +
+        (t.reader_errno ? 'EACCES   ' : 'Allowed  ') + t.route.rule_id + '   exit ' + t.exit_code)
+    }
+  }
+  display('evidence',facts.join('\n'))
+  el('proof').showModal()
+  el('evidence').scrollTop = 0
+}
+let generation = 0, selected
+el('live').onclick = () => {
+  selected = current
+  ++generation
+  display('command','mkdir -p .runs &&\nresult=$(mktemp .runs/investigation-XXXXXXXX.json) &&\nprintf "%s\\n" "$result" &&\npython3 openshell/qualify.py --image pd:live --case ' + selected + ' > "$result"')
+  display('expected',names[selected] + ' · Expected exit ' + runs[selected].exit_code + '. The command prints a new file path before launch and saves the result in .runs. Wait for completion and keep this file private.')
+  display('reading','')
+  display('loaded','')
+  el('upload').value = ''
+  el('loaded').hidden = true
+  el('launcher').showModal()
+}
+el('upload').onchange = async event => {
+  const file = event.target.files[0]
+  const ticket = ++generation
+  el('loaded').hidden = true
+  display('reading','')
+  if (!file) return
+  try {
+    if (file.size > 1048576) throw Error()
+    const input = JSON.parse(await file.text())
+    if (ticket !== generation) return
+    const note = checkedImport(input,selected)
+    display('reading','Local import · ' + names[selected] + ' · ' + input.landlock.applied + ' paths · exit ' + input.exit_code)
+    display('loaded',note)
+    el('loaded').hidden = false
+  } catch {
+    if (ticket === generation) display('reading','Cannot display this record. Select a complete launcher result for ' + names[selected] + ' under 1 MB.')
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Payout Detective · Handoff trial</title>
+<style>
+:root{--night:#0a1a2a;--mint:#77ead1;--ink:#102d39;--sea:#006d59;--fog:#edf3f2;--rule:#d4dfdf;--muted:#476470}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;background:var(--fog);color:var(--ink)}
+header{background:var(--night);color:white}
+.bar,.wrap{max-width:1000px;width:94%;margin:auto}
+.bar,.line{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.bar{min-height:62px;padding:12px 0}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.03em;color:white;display:flex;gap:9px;align-items:center;text-decoration:none}
+svg{color:var(--mint);width:25px;height:25px}
+.tag{margin-left:auto;color:var(--mint);font-weight:650;font-size:13px}
+main{padding:clamp(22px,5vh,55px) 0}
+.panel{background:#fff;border-radius:16px;padding:clamp(18px,4vw,38px);border:1px solid var(--rule)}
+.hero{background:linear-gradient(118deg,var(--night),#123949);color:white;border-radius:16px 16px 0 0;padding:clamp(22px,4vw,40px)}
+.hero+.panel{border-radius:0 0 16px 16px}
+.label{color:var(--sea);font-size:12px;letter-spacing:.11em;font-weight:700;text-transform:uppercase}
+.hero .label{color:var(--mint)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.15;letter-spacing:-.03em}
+h1{font-size:clamp(28px,4vw,42px);margin:10px 0 16px}
+h1[tabindex="-1"]:focus{outline:none}
+h1.compact{font-size:clamp(23px,3vw,32px);margin-bottom:4px}
+h2{font-size:21px}h3{font-size:17px}
+.hero p{max-width:745px;color:#d8efed;font-size:18px}
+.twins,.trio{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.box{background:#f3f7f7;border:1px solid var(--rule);border-radius:10px;padding:16px}
+.box h2{margin:5px 0 9px}
+.box p,.muted,footer{color:var(--muted);font-size:14px}
+.gap{margin-top:20px}
+footer{margin:20px 3px}
+hr{border:none;border-top:1px solid var(--rule);margin:18px 0}
+button{font:inherit;font-weight:650;padding:12px 18px;border:1px solid var(--rule);border-radius:8px;background:white;color:var(--ink);cursor:pointer;transition:background .12s}
+button:hover{background:#def8f2}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #287fed;outline-offset:3px}
+button.primary{background:var(--sea);border-color:var(--sea);color:white}
+button.primary:hover{background:#005446}
+.line{justify-content:space-between}
+.dot{width:8px;height:8px;border-radius:50%;background:#25d3aa;display:inline-block;margin-right:6px}
+.choices button{min-height:68px;text-align:left}
+.timeline{margin-top:14px;display:grid;gap:8px}
+.record{border-left:3px solid #7b9da3;padding:10px 15px;background:#f0f5f5;border-radius:0 7px 7px 0}
+.record.note{border-left-color:var(--sea);background:#effaf5}
+.record p{margin-top:4px}
+code,textarea,.log{font-family:'Cascadia Mono',Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
+.log{margin-top:6px;display:grid;gap:4px}
+output{font-weight:650}
+.wide{overflow-x:auto}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}
+th,td{padding:8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-size:12px;color:var(--muted)}
+.value{font-size:32px;letter-spacing:-.04em;color:var(--sea);font-weight:700}
+.warn{color:#8d460b;font-weight:650}
+textarea{background:#f6fafa;color:var(--ink);width:100%;padding:13px;border-radius:8px;border:1px solid var(--rule);resize:vertical}
+summary{cursor:pointer;color:var(--sea);font-weight:600}
+@media(max-width:690px){.twins,.trio{grid-template-columns:1fr;gap:9px}.choices button{min-height:50px}
+ .bar{gap:8px}.tag{font-size:11px}.brand{font-size:18px}.label{font-size:11px}.log{font-size:13px}
+ .line{gap:8px}.panel{padding:17px}.record{padding:10px 12px}.hero p{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg>Payout Detective</a>
+<div class="tag">Offline · Synthetic data</div>
+</div></header>
+<main class="wrap">
+<section id="trial" aria-label="Self-timed handoff review">
+<div class="hero">
+<div class="label">Handoff trial &nbsp; / &nbsp; 6 tickets</div>
+<h1>Where should Engineering look next?</h1>
+<p>The dashboard says completed. The provider recorded a return. Operations will check the return and merchant re-credit. Your job is to choose the next Engineering check.</p>
+</div>
+<div class="panel">
+<div class="twins">
+<div class="box"><div class="label">3 tickets</div><h2>Source records</h2><p>Review the payout, provider events and webhook log. Check whether the log covers the return and whether a matching receipt arrived.</p></div>
+<div class="box"><div class="label">3 tickets</div><h2>Prepared note</h2><p>Read an excerpt from a precomputed support note, including the recommended follow-up. Choose the same kind of handoff.</p></div>
+</div>
+<p class="gap"><strong>Timing runs from revealing a ticket until you choose an answer.</strong> Pause between tickets. The two views alternate, starting at random. Both use synthetic cases A, D and E with different ticket aliases.</p>
+<hr>
+<div class="line"><button class="primary" id="start">Show first ticket →</button><span class="muted">Results stay in this tab. Reload to clear.</span></div>
+<noscript>Enable JavaScript to run this offline trial.</noscript>
+</div>
+</section>
+<footer>Personal review exercise only. The note already contains a recommendation. Timings exclude data retrieval, model wait and note generation. The same three patterns recur, so practice may affect results. This exercise cannot establish workplace time savings.</footer>
+</main>
+<script type="application/json" id="cases">{
+  "A": {
+    "answer": "delivery",
+    "internal": {
+      "source": "internal",
+      "revision": "A",
+      "environment": "sandbox",
+      "account": "acct_demo",
+      "available": true,
+      "merchant_id": "m_demo",
+      "records": [
+        {
+          "ref": "L1",
+          "payment_id": "po_1042",
+          "attempt_id": "a_1",
+          "provider_payment_id": "pid_7K2M",
+          "status": "completed",
+          "updated_at": "2026-12-14T10:00:03Z",
+          "observed_at": "2026-12-14T10:00:03Z"
+        }
+      ]
+    },
+    "provider": {
+      "source": "provider",
+      "revision": "A",
+      "environment": "sandbox",
+      "account": "acct_demo",
+      "available": true,
+      "attempt_id": "a_1",
+      "payment_id": "pid_7K2M",
+      "intervals": [
+        [
+          "2026-12-14T10:00:00Z",
+          "2026-12-16T10:00:00Z"
+        ]
+      ],
+      "records": [
+        {
+          "ref": "P1",
+          "payment_id": "pid_7K2M",
+          "event_id": "ev_1",
+          "status": "payout_completed",
+          "statusDetails": null,
+          "occurred_at": "2026-12-14T10:00:00Z",
+          "observed_at": "2026-12-14T10:00:00Z"
+        },
+        {
+          "ref": "P2",
+          "payment_id": "pid_7K2M",
+          "event_id": "ev_2",
+          "status": "failed",
+          "statusDetails": null,
+          "occurred_at": "2026-12-16T08:30:00Z",
+          "observed_at": "2026-12-16T08:30:00Z"
+        },
+        {
+          "ref": "P3",
+          "payment_id": "pid_7K2M",
+          "event_id": "ev_3",
+          "status": "cancelled",
+          "statusDetails": "payment_returned",
+          "occurred_at": "2026-12-16T09:00:00Z",
+          "observed_at": "2026-12-16T09:00:00Z"
+        }
+      ]
+    },
+    "ingress": {
+      "source": "ingress",
+      "revision": "A",
+      "environment": "sandbox",
+      "account": "acct_demo",
+      "available": true,
+      "destination": "wh_1",
+      "family": "payment_status_update",
+      "intervals": [
+        [
+          "2026-12-14T10:00:00Z",
+          "2026-12-16T10:00:00Z"
+        ]
+      ],
+      "records": [
+        {
+          "ref": "W1",
+          "account": "acct_demo",
+          "destination": "wh_1",
+          "family": "payment_status_update",
+          "payment_id": "pid_7K2M",
+          "receipt_id": "rc_1",
+          "event_id": "ev_1",
+          "status": "payout_completed",
+          "statusDetails": null,
+          "received_at": "2026-12-14T10:00:02Z",
+          "observed_at": "2026-12-14T10:00:02Z"
+        }
+      ]
+    },
+    "finding": "No matching return receipt appears in the covered window. [P3, WQ1]",
+    "check": "Compare delivery attempts with ingress. [P3, WQ1]"
+  },
+  "D": {
+    "answer": "coverage",
+    "internal": {
+      "source": "internal",
+      "revision": "D",
+      "environment": "sandbox",
+      "account": "acct_demo",
+      "available": true,
+      "merchant_id": "m_demo",
+      "records": [
+        {
+          "ref": "L1",
+          "payment_id": "po_1042",
+          "attempt_id": "a_1",
+          "provider_payment_id": "pid_7K2M",
+          "status": "completed",
+          "updated_at": "2026-12-14T10:00:03Z",
+          "observed_at": "2026-12-14T10:00:03Z"
+        }
+      ]
+    },
+    "provider": {
+      "source": "provider",
+      "revision": "D",
+      "environment": "sandbox",
+      "account": "acct_demo",
+      "available": true,
+      "attempt_id": "a_1",
+      "payment_id": "pid_7K2M",
+      "intervals": [
+        [
+          "2026-12-14T10:00:00Z",
+          "2026-12-16T10:00:00Z"
+        ]
+      ],
+      "records": [
+        {
+          "ref": "P1",
+          "payment_id": "pid_7K2M",
+          "event_id": "ev_1",
+          "status": "payout_completed",
+          "statusDetails": null,
+          "occurred_at": "2026-12-14T10:00:00Z",
+          "observed_at": "2026-12-14T10:00:00Z"
+        },
+        {
+          "ref": "P2",
+          "payment_id": "pid_7K2M",
+          "event_id": "ev_2",
+          "status": "failed",
+          "statusDetails": null,
+          "occurred_at": "2026-12-16T08:30:00Z",
+          "observed_at": "2026-12-16T08:30:00Z"
+        },
+        {
+          "ref": "P3",
+          "payment_id": "pid_7K2M",
+          "event_id": "ev_3",
+          "status": "cancelled",
+          "statusDetails": "payment_returned",
+          "occurred_at": "2026-12-16T09:00:00Z",
+          "observed_at": "2026-12-16T09:00:00Z"
+        }
+      ]
+    },
+    "ingress": {
+      "source": "ingress",
+      "revision": "D",
+      "environment": "sandbox",
+      "account": "acct_demo",
+      "available": true,
+      "destination": "wh_1",
+      "family": "payment_status_update",
+      "intervals": [
+        [
+          "2026-12-14T10:00:00Z",
+          "2026-12-16T08:59:00Z"
+        ]
+      ],
+      "records": [
+        {
+          "ref": "W1",
+          "account": "acct_demo",
+          "destination": "wh_1",
+          "family": "payment_status_update",
+          "payment_id": "pid_7K2M",
+          "receipt_id": "rc_1",
+          "event_id": "ev_1",
+          "status": "payout_completed",
+          "statusDetails": null,
+          "received_at": "2026-12-14T10:00:02Z",
+          "observed_at": "2026-12-14T10:00:02Z"
+        }
+      ]
+    },
+    "finding": "Receipt status remains unverified. [P3, WQ1]",
+    "check": "Inspect log coverage. [P3, WQ1]"
+  },
+  "E": {
+    "answer": "processing",
+    "internal": {
+      "source": "internal",
+      "revision": "E",
+      "environment": "sandbox",
+      "account": "acct_demo",
+      "available": true,
+      "merchant_id": "m_demo",
+      "records": [
+        {
+          "ref": "L1",
+          "payment_id": "po_1042",
+          "attempt_id": "a_1",
+          "provider_payment_id": "pid_7K2M",
+          "status": "completed",
+          "updated_at": "2026-12-14T10:00:03Z",
+          "observed_at": "2026-12-14T10:00:03Z"
+        }
+      ]
+    },
+    "provider": {
+      "source": "provider",
+      "revision": "E",
+      "environment": "sandbox",
+      "account": "acct_demo",
+      "available": true,
+      "attempt_id": "a_1",
+      "payment_id": "pid_7K2M",
+      "intervals": [
+        [
+          "2026-12-14T10:00:00Z",
+          "2026-12-16T10:00:00Z"
+        ]
+      ],
+      "records": [
+        {
+          "ref": "P1",
+          "payment_id": "pid_7K2M",
+          "event_id": "ev_1",
+          "status": "payout_completed",
+          "statusDetails": null,
+          "occurred_at": "2026-12-14T10:00:00Z",
+          "observed_at": "2026-12-14T10:00:00Z"
+        },
+        {
+          "ref": "P2",
+          "payment_id": "pid_7K2M",
+          "event_id": "ev_2",
+          "status": "failed",
+          "statusDetails": null,
+          "occurred_at": "2026-12-16T08:30:00Z",
+          "observed_at": "2026-12-16T08:30:00Z"
+        },
+        {
+          "ref": "P3",
+          "payment_id": "pid_7K2M",
+          "event_id": "ev_3",
+          "status": "cancelled",
+          "statusDetails": "payment_returned",
+          "occurred_at": "2026-12-16T09:00:00Z",
+          "observed_at": "2026-12-16T09:00:00Z"
+        }
+      ]
+    },
+    "ingress": {
+      "source": "ingress",
+      "revision": "E",
+      "environment": "sandbox",
+      "account": "acct_demo",
+      "available": true,
+      "destination": "wh_1",
+      "family": "payment_status_update",
+      "intervals": [
+        [
+          "2026-12-14T10:00:00Z",
+          "2026-12-16T10:00:00Z"
+        ]
+      ],
+      "records": [
+        {
+          "ref": "W1",
+          "account": "acct_demo",
+          "destination": "wh_1",
+          "family": "payment_status_update",
+          "payment_id": "pid_7K2M",
+          "receipt_id": "rc_1",
+          "event_id": "ev_1",
+          "status": "payout_completed",
+          "statusDetails": null,
+          "received_at": "2026-12-14T10:00:02Z",
+          "observed_at": "2026-12-14T10:00:02Z"
+        },
+        {
+          "ref": "W2",
+          "account": "acct_demo",
+          "destination": "wh_1",
+          "family": "payment_status_update",
+          "payment_id": "pid_7K2M",
+          "receipt_id": "rc_2",
+          "event_id": "ev_3",
+          "status": "cancelled",
+          "statusDetails": "payment_returned",
+          "received_at": "2026-12-16T09:01:00Z",
+          "observed_at": "2026-12-16T09:01:00Z"
+        }
+      ]
+    },
+    "finding": "Ingress recorded the return receipt. Processing remains unverified. [W2]",
+    "check": "Trace processing. [W2]"
+  }
+}</script>
+<script>
+'use strict';
+const cases = JSON.parse(document.getElementById('cases').textContent);
+const views = ['Source records', 'Prepared note'];
+const choices = {
+  delivery: 'Compare delivery attempts with ingress',
+  coverage: 'Inspect receipt log coverage',
+  processing: 'Trace processing after receipt'
+};
+const trial = document.getElementById('trial');
+let first = Math.floor(Math.random()*2);
+let queue = [], results = [], started = null, interrupted = false;
+
+function shuffle(list){
+  for(let i=list.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [list[i],list[j]] = [list[j],list[i]];
+  }
+  return list;
+}
+function makeQueue(firstView){
+  const order = shuffle(Object.keys(cases));
+  const aliases = shuffle(['po_7102','po_4683','po_5086','po_8351','po_1649','po_9274']);
+  return aliases.map((ticket,i)=>({
+    ticket, revision:order[i%3], view:(i+firstView)%2
+  }));
+}
+function render(html){
+  trial.innerHTML = '<div class="panel">'+html+'</div>';
+  const title=trial.querySelector('h1');
+  title.tabIndex=-1;
+  title.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function stamp(value){
+  return value.slice(8,10)+' Dec '+value.slice(11,19);
+}
+function records(row, ticket){
+  const internal = row.internal.records[0];
+  const provider = internal.provider_payment_id;
+  const windowBounds = row.ingress.intervals[0].map(stamp).join(' → ');
+  function events(list,time){
+    return list.map(x=>'<div>'+stamp(x[time])+' &nbsp; '+x.ref+' · '+x.event_id+
+      ' · '+x.status+(x.statusDetails?' / '+x.statusDetails:'')+'</div>').join('');
+  }
+  return '<div class="record"><h3>Internal payout</h3><div class="log">'+stamp(internal.updated_at)+
+    ' &nbsp; '+internal.ref+' · '+ticket+' · '+internal.status+' · '+provider+'</div></div>'+
+    '<div class="record"><h3>Provider history · '+provider+'</h3><div class="log">'+
+    events(row.provider.records,'occurred_at')+'</div></div>'+
+    '<div class="record"><h3>Webhook receipts · '+provider+'</h3><div class="log"><div>Coverage &nbsp; '+
+    windowBounds+'</div>'+events(row.ingress.records,'received_at')+'</div></div>';
+}
+function note(row){
+  return '<div class="record note"><h3>Findings</h3>'+
+    '<p>The internal status conflicts with the provider return. [P3, L1]</p><p>'+row.finding+'</p>'+
+    '<p>Beneficiary credit remains unverified. Merchant re-credit remains unverified.</p></div>'+
+    '<div class="record note"><h3>Keep the ticket open · R03</h3>'+
+    '<p>Payments Operations — Verify the return. [P3] Verify merchant re-credit. No supporting record is in scope.</p>'+
+    '<p>Engineering — '+row.check+'</p></div>';
+}
+function showTicket(){
+  const index = results.length;
+  const item = queue[index], row = cases[item.revision];
+  const buttons = Object.entries(choices).map(([key,label])=>
+    '<button data-choice="'+key+'">'+label+'</button>').join('');
+  render('<div class="line"><div class="label">Ticket '+(index+1)+' / 6 &nbsp; · &nbsp; '+views[item.view]+
+    '</div><span class="muted"><span class="dot"></span>Timing review</span></div>'+
+    '<h1 class="compact">'+item.ticket+'</h1><div class="muted">As of 16 Dec 2026 · 10:00 UTC &nbsp; / &nbsp; All times UTC</div>'+
+    '<div class="timeline">'+(item.view===0 ? records(row,item.ticket) : note(row))+'</div>'+
+    '<h2 class="gap">What should Engineering do next?</h2><div class="trio choices gap">'+buttons+'</div>');
+  interrupted = document.hidden;
+  started = performance.now();
+  for(const button of trial.querySelectorAll('[data-choice]')){
+    button.onclick=()=>answer(button.dataset.choice);
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(started!==null && document.hidden) interrupted=true;
+});
+function answer(choice){
+  if(started===null) return;
+  const elapsed = Math.round(performance.now()-started);
+  started = null;
+  const item=queue[results.length], expected=cases[item.revision].answer;
+  results.push({...item,choice,expected,correct:choice===expected,elapsed,interrupted});
+  if(results.length===6){ finish(); return; }
+  render('<div class="label">Review paused &nbsp; · &nbsp; '+results.length+' of 6 answers saved</div>'+
+    '<h1>Ready for the next ticket?</h1><p>Next view &nbsp; · &nbsp; '+views[queue[results.length].view]+
+    '</p><p class="muted gap">Your score and review times will appear after all six tickets.</p>'+
+    '<button id="next" class="primary gap">Show next ticket →</button>');
+  document.getElementById('next').onclick=showTicket;
+}
+function seconds(ms){return (ms/1000).toFixed(2)+' s';}
+function summarize(view){
+  const rows=results.filter(r=>r.view===view);
+  const median=rows.map(r=>r.elapsed).sort((a,b)=>a-b)[1];
+  return {view:views[view],median_ms:median,correct:rows.filter(r=>r.correct).length,total:rows.length};
+}
+function finish(){
+  const summary=[summarize(0),summarize(1)];
+  const report={
+    exercise:'Payout Detective / synthetic review exercise',
+    caveat:'Review only. Excludes model wait. Repeated patterns allow practice effects. No claim of workplace savings.',
+    timing:'Milliseconds from ticket reveal to selection, including any interruptions.',
+    summary,
+    tickets:results.map(r=>({ticket:r.ticket,case:r.revision,view:views[r.view],
+      choice:r.choice,expected:r.expected,correct:r.correct,elapsed_ms:r.elapsed,tab_hidden:r.interrupted}))
+  };
+  const cards=summary.map(s=>'<div class="box"><h2>'+s.view+'</h2><div class="value">'+
+    seconds(s.median_ms)+'</div><p>Median review time &nbsp; · &nbsp; '+s.correct+' of 3 correct</p></div>').join('');
+  const rows=results.map(r=>'<tr><td>'+r.ticket+' · '+r.revision+'</td><td>'+views[r.view]+
+    '</td><td>'+seconds(r.elapsed)+(r.interrupted?' *':'')+'</td><td>'+r.choice+'</td><td>'+
+    r.expected+'</td><td class="'+(r.correct?'':'warn')+'">'+(r.correct?'Correct':'Review')+'</td></tr>').join('');
+  render('<div class="label">6 synthetic tickets &nbsp; / &nbsp; personal results</div>'+
+    '<h1>Your handoff review</h1><div class="twins">'+cards+'</div>'+
+    '<div class="wide gap"><table><thead><tr><th>Ticket · case</th><th>View</th><th>Time</th><th>Selected</th><th>Expected</th><th>Result</th></tr></thead><tbody>'+
+    rows+'</tbody></table></div>'+
+    (results.some(r=>r.interrupted)?'<p class="warn">* Tab hidden during review. The interruption is included in the time.</p>':'')+
+    '<p class="muted gap">A · No match in covered logs. Compare delivery attempts.<br>D · Coverage ends before the return. Inspect coverage.<br>E · Receipt arrived. Trace processing.</p>'+
+    '<div class="line gap"><button class="primary" id="copy">Copy local results</button><button id="retry">Switch starting view</button></div>'+
+    '<output id="status" aria-live="polite"></output><details class="gap" id="details"><summary>View results as JSON</summary>'+
+    '<textarea id="json" aria-label="Trial results" readonly rows="10"></textarea></details>');
+  const area=document.getElementById('json');
+  area.value=JSON.stringify(report,null,2);
+  document.getElementById('copy').onclick=async()=>{
+    const status=document.getElementById('status');
+    try{
+      await navigator.clipboard.writeText(area.value);
+      status.textContent='Copied to your clipboard.';
+    }catch{
+      document.getElementById('details').open=true;
+      area.focus();area.select();
+      status.textContent='Text selected. Use your usual copy command.';
+    }
+  };
+  document.getElementById('retry').onclick=()=>{
+    first=1-first;
+    begin();
+  };
+}
+function begin(){
+  results=[];
+  queue=makeQueue(first);
+  showTicket();
+}
+document.getElementById('start').onclick=begin;
+</script>
+</body>
+</html>
