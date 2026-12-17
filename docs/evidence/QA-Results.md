@@ -4,7 +4,7 @@ The [recorded demonstration](Live.md) and this campaign used separate runs. The 
 
 ## Original blind campaign
 
-The runner captured the results before opening the independent answer file. It used synthetic data, real CLI and MCP readers where gathering was possible, and scripted agent turns for the offline cases. Live investigations used OpenClaw and a local model inside NVIDIA OpenShell.
+The runner captured the results before opening the independent answer file. It used synthetic data, real CLI and MCP readers where gathering was possible, and scripted agent turns for the offline cases. In live investigations, OpenClaw ran inside NVIDIA OpenShell and reached the local model on the Windows host through a private relay.
 
 | Mode | Attempts | Matched checks | Failed checks | Unverified checks |
 | --- | ---: | ---: | ---: | ---: |
