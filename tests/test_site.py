@@ -20,7 +20,12 @@ def test_site_is_portable_and_starts_at_one_ticket():
     assert re.findall(r'data-proof="(\w+)"', html) == ["A", "denied", "restored"]
     assert 'data-time="59"' in html and 'href="demo/trial.html"' in html
     assert "connect-src 'none'" in html and "synthetic" in html.lower()
-    assert not re.search(r'(?:src|href)="(?:https?:|//|/)', html)
+    # The only off-site destination is a user-activated link, never a page resource.
+    guide = "https://github.com/MikeAthie/payout-detective/blob/main/docs/evidence/Proof.md#check-the-recording-offline"
+    assert re.findall(r'(?:src|href)="((?:https?:|/)[^"]+)"', html) == [guide]
+    section = html.split('id="openshell"', 1)[1].split('</section>', 1)[0]
+    assert f'<a href="{guide}"' in section and 'python demo/verify.py' in section
+    assert "## Check the recording offline" in (ROOT / "docs/evidence/Proof.md").read_text("utf8")
     js = (ROOT / "demo/site.js").read_text("utf8")
     assert ".innerHTML" not in js and "fetch(" not in js
 
