@@ -10,7 +10,7 @@ Start with one synthetic payout ID. OpenClaw discovers a second ID and follows i
 
 ## Try a ticket
 
-**No installation.** Download the source ZIP, extract it and open [demo/index.html](demo/index.html) in a browser. GitHub displays the HTML source. Open the local file to use the interface. Select **Run investigation**, switch cases and inspect the security proof. Replay uses five real, previously recorded OpenClaw investigations with synthetic inputs. The live option provides terminal commands for a configured Linux host and a local result importer. No file is uploaded.
+**No installation.** Download the source ZIP, extract it and open the root [index.html](index.html) locally in a browser. Select **Replay investigation** or jump to **OpenShell proof**. Choose a case to inspect the calls and support note. The film’s permission test starts at **0:59**. Use [the detailed viewer](demo/index.html) for local imports. GitHub displays HTML as source. Replay uses five real, previously recorded OpenClaw investigations with synthetic inputs. The live option provides terminal commands for a configured Linux host and a local result importer. No file is uploaded.
 
 | Change | What the reader establishes | Who acts |
 | --- | --- | --- |
@@ -33,6 +33,12 @@ python demo/benchmark.py
 ```
 
 The [evidence checker](docs/evidence/Proof.md) verifies the extract’s consistency. To test actual enforcement, [build the workload and run the three-sandbox probe](docs/setup/README.md#2-prepare-an-isolated-gateway). It works before starting the model. The [security walkthrough](openshell/README.md) covers live inference, network controls and teardown.
+
+## Standalone website
+
+The website runs directly from disk, including the chapter player, permission comparison and review exercise. Its five cases are recorded. For a live result, follow [judge setup](docs/setup/README.md) and use the detailed viewer locally. Keep launcher JSON private.
+
+To create a separate static folder with Python 3.12 or newer, run `python -m demo.build_site dist/website` at the repository root. Choose a new output path. This checks the evidence and benchmark before copying only the nine site files. Open `dist/website/index.html`. No server or build service is required. The builder never publishes. If the verified public extracts change, regenerate [the browser data](demo/records.js) with `python -m demo.build_site --refresh` and rerun the tests.
 
 ## Run the workflow offline
 

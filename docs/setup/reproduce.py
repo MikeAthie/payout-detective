@@ -40,7 +40,9 @@ def copy_inputs(source, destination, names):
             ".gitattributes", ".github/workflows/offline.yml",
             "demo/index.html", "demo/trial.html", "demo/verify.py", "demo/investigate.py",
             "demo/evidence.json", "demo/benchmark.py", "demo/benchmark.json",
-            "tests/qa/overview.html",
+            "tests/qa/overview.html", "index.html", "demo/site.css", "demo/file.svg",
+            "demo/site.js", "demo/records.js", "demo/build_site.py",
+            "demo/Payout-Detective.mp4", "demo/Payout-Detective.en.srt",
         }:
             if path.parts[0] not in {"docs", "src", "tests", "fixtures", "openshell", "runtime"}:
                 continue

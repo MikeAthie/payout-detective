@@ -154,28 +154,56 @@ function project(run) {
 
 // The launcher emits much more than the note. Keep host and runtime metadata
 // out of the view and check that this result matches the selected scenario.
+// Compare the pinned JSON values without depending on object key order.
+// Array order matters for tool calls, evidence references and handoffs.
+function matches(actual, expected) {
+  if (actual === expected) return true
+  if (!actual || !expected || typeof actual !== 'object' || typeof expected !== 'object' ||
+      Array.isArray(actual) !== Array.isArray(expected)) return false
+  const keys = Object.keys(expected)
+  return keys.length === Object.keys(actual).length &&
+    keys.every(key => Object.hasOwn(actual, key) && matches(actual[key], expected[key]))
+}
+
+// Python renders fixed evidence and actions. OpenClaw can prioritize findings
+// and, for a confirmed discrepancy with a missed receipt, suggest one cause.
+function comparableNote(note, result) {
+  const lines = note.trimEnd().split(/\r?\n/)
+  if (result) {
+    const header = 'Run ' + result.run_id + '  |  revision ' + result.fixture_revision +
+      '  |  rules ' + result.rules_version + '  |  policy ' + result.policy_version
+    if (lines[1] === header) lines.splice(1, 1)
+    if (result.route.rule_id === 'R03' && result.explanation?.hypothesis === 'missed_update_possible') {
+      const i = lines.indexOf('Possible explanation')
+      if (i < 0 || lines[i + 1] !== 'A missed update could explain the discrepancy. The cause is unknown.' ||
+          lines[i + 2] !== '') throw Error('Invalid hypothesis')
+      lines.splice(i, 3)
+    }
+  }
+  const start = lines.indexOf('Findings') + 1
+  if (start) {
+    const end = lines.indexOf('', start)
+    if (end < 0 || end - start !== 6) throw Error('Invalid findings')
+    lines.splice(start, end - start, ...lines.slice(start, end).sort())
+  }
+  return lines.join('\n')
+}
+
 function checkedImport(raw, key) {
-  const denied = key === 'denied'
-  const route = denied ? 'R02' : key === 'B' ? 'R04' : 'R03'
-  const r = raw.result, calls = r.safe_call_summary, note = raw.stdout
-  if (raw.case !== (denied ? 'restricted' : key) || raw.probe_only !== false ||
-      raw.cleanup !== true || raw.reader_network_denied !== true ||
-      raw.exit_code !== (denied ? 3 : 0) || r.exit_code !== raw.exit_code ||
-      r.payout_id !== 'po_1042' || r.route.rule_id !== route ||
-      r.explanation_status !== (denied ? 'skipped' : 'accepted') ||
-      raw.probe.error !== (denied ? 13 : 0) || raw.landlock.skipped !== 0 ||
-      raw.landlock.applied !== (denied ? 15 : 16) ||
-      !Array.isArray(calls) || calls.map(c => c.tool).join() !== 'get_payout,get_provider_history,find_webhook_receipts' ||
-      calls[0].queried_id !== r.payout_id || calls[1].queried_id !== calls[2].queried_id ||
-      !/^pid_[A-Za-z0-9]+$/.test(calls[1].queried_id) ||
-      calls[1].error_code !== (denied ? 'EACCES' : null) ||
-      !Array.isArray(calls[1].refs) || calls[1].refs.includes('U1') !== (key === 'B') ||
-      typeof note !== 'string' || !note.startsWith('Synthetic payout po_1042 ') ||
-      !note.includes('Keep the ticket open (' + route + ')') ||
-      !note.includes('Do not resend the payout or promise a refund.') ||
-      !note.includes('get_provider_history ' + calls[1].queried_id) ||
-      !note.includes('find_webhook_receipts ' + calls[2].queried_id)) throw Error('Invalid local result')
-  return note
+  const expected = runs[key], r = raw.result
+  if (!Object.hasOwn(runs, key) || raw.case !== (key === 'denied' ? 'restricted' : key) ||
+      raw.probe_only !== false || raw.cleanup !== true || raw.reader_network_denied !== true ||
+      raw.exit_code !== expected.exit_code || r.exit_code !== expected.exit_code ||
+      r.payout_id !== expected.payout_id || r.fixture_revision !== expected.fixture_revision ||
+      r.explanation_status !== expected.explanation_status ||
+      raw.policy_hash !== expected.policy_hash || !matches(raw.probe, expected.probe) ||
+      !Number.isInteger(raw.landlock.abi) || raw.landlock.abi < 3 ||
+      raw.landlock.skipped !== 0 || raw.landlock.applied !== expected.landlock.applied ||
+      !matches(r.safe_call_summary, expected.calls) || !matches(r.route, expected.route) ||
+      typeof raw.stdout !== 'string' || comparableNote(raw.stdout, r) !== comparableNote(expected.note)) {
+    throw Error('Invalid local result')
+  }
+  return raw.stdout
 }
 </script>
 <script id="capture" type="application/json">{

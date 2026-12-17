@@ -6,7 +6,7 @@ A support analyst has one disputed payout ID. The dashboard says completed. Whic
 
 ## Choose a demonstration
 
-- **Browser.** Extract the repository and open [the replay](../../demo/index.html) locally. Select a case, open the full note and inspect the security proof. Use the live option only after configuring a separate host. Import a launcher result locally to inspect a new investigation.
+- **Browser.** Extract the repository and open [the standalone website](../../index.html) locally. Use [the detailed replay](../../demo/index.html) for live imports. Select a case, open the full note and inspect the security proof. Use the live option only after configuring a separate host. Import a launcher result locally to inspect a new investigation.
 - **Recorded evidence.** Run `python demo/verify.py` with Python 3.12 or newer, or add `--note restored` for the handoff. [What it checks](../evidence/Proof.md).
 - **Actual policy enforcement.** With an isolated Linux host, go to section 2. The three-sandbox probe requires no model download. Run sections 3 and 4 for OpenClaw with inference.
 
@@ -56,7 +56,9 @@ Save the image ID. Look for three distinct sandboxes, one unchanged image and co
 
 ## 3. Start local inference
 
-Use a dedicated account with a clean home and no ambient credentials. Reserve loopback ports 21434 for the local model and 11434 for the recorder. Keep both private. Use a dedicated model store containing only the pinned model. Open three terminals at the project root.
+**Windows GPU with an Ubuntu gateway.** Use the [split-host route](../../openshell/README.md#optional-split-host-route) for the portable installer, pinned model store, recorder and private relays. Prepare both checkouts with the locked sync in section 1. After relay setup, continue with section 4 for the short demo or [capture and verify a series](../../openshell/README.md#capture-and-verify-a-series) for all controls.
+
+**Single Linux host only.** Use a dedicated account with a clean home and no ambient credentials. Reserve loopback ports 21434 for the local model and 11434 for the recorder. Keep both private. Use a dedicated model store containing only the pinned model. Open three terminals at the project root.
 
 **Terminal 1.** Start [Ollama](https://docs.ollama.com/cli) in the foreground with hosted inference disabled.
 
@@ -105,7 +107,7 @@ python3 openshell/qualify.py --image pd:live --case restored
 | Restricted A | The provider file still exists. The correct lookup reaches it, but the operating system returns `EACCES`. No financial verdict or explanation. Support reviews manually. | 3 |
 | Restored A | The original permission is restored in a fresh sandbox and the baseline findings and checks return. | 0 |
 
-Read `stdout` for the support note, `result` for the calls, decisions and stages, and `cleanup` for teardown. A successful investigation should offer exactly three read-only tools during gathering and zero for the structured explanation. Python validates those choices and writes the note. No outcome authorizes a resend, refund or ticket change. Stop the dedicated recorder and model with Ctrl+C when finished.
+Read `stdout` for the support note, `result` for the calls, decisions and stages, and `cleanup` for teardown. A successful investigation should offer exactly three read-only tools during gathering and zero for the structured explanation. Python validates those choices and writes the note. No outcome authorizes a resend, refund or ticket change. Stop the dedicated recorder, model and any split-host relays with Ctrl+C when finished.
 
 ## Troubleshooting
 

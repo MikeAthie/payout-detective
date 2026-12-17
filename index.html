@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; media-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Payout Detective · Investigate a disputed payout</title>
+<meta name="description" content="Follow an OpenClaw investigation through three records. Compare what happens when NVIDIA OpenShell removes just one read permission.">
+<link rel="stylesheet" href="demo/site.css">
+<script defer src="demo/records.js"></script>
+<script defer src="demo/site.js"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="lens" viewBox="0 0 32 32"><circle cx="13" cy="13" r="10"/><path d="m20.5 20.5 8 8M8.5 13l3 3 6-6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4 20 12 6 20Z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M4 5 12 2l8 3v6q0 7-8 11-8-4-8-11Zm4 6 3 3 5-5"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
+</svg>
+<header><nav class="wrap">
+<a class="brand" href="#top"><svg><use href="#lens"/></svg>Payout Detective</a>
+<a class="navlink" href="#investigation">Investigation</a><a class="navlink" href="#openshell">OpenShell proof</a>
+<a class="navlink" href="#results">Results</a>
+<button class="watch" data-time="0"><svg><use href="#play"/></svg>Watch demo <span>1:45</span></button>
+</nav></header>
+<main>
+<section class="intro wrap">
+<div>
+<div class="eyebrow"><i></i> Support ticket <span>/</span> po_1042</div>
+<h1>Should we resend<br><em>this payout?</em></h1>
+<p>The dashboard says <strong>completed.</strong> The supplier says the money never arrived. Follow OpenClaw through three read-only records to find out what happened.</p>
+<div class="actions"><button class="primary" id="begin">Replay investigation <svg><use href="#next"/></svg></button>
+<a class="plain" href="#openshell"><svg><use href="#shield"/></svg>Compare access</a></div>
+</div>
+<img src="demo/file.svg" width="560" height="406" alt="An investigator’s folder holds two conflicting records. The dashboard says completed. A provider receipt is stamped returned.">
+</section>
+<section class="wrap investigation" id="investigation" tabindex="-1">
+<div class="sectionHead"><h2>Investigation desk</h2><span class="tag">Recorded runs · Synthetic data</span></div>
+<div class="sheet">
+<div class="cases" role="group" aria-label="Choose a recorded investigation">
+<button data-case="A" aria-pressed="true"><small>01</small>Baseline</button>
+<button data-case="F"><small>02</small>Rotated ID</button>
+<button data-case="B"><small>03</small>Provider outage</button>
+<button data-case="denied"><small>04</small>Read denied</button>
+<button data-case="restored"><small>05</small>Access restored</button>
+</div>
+<div class="brief"><span id="change"></span><button class="plain" id="again"><svg><use href="#refresh"/></svg>Replay case</button></div>
+<div class="work">
+<div class="trace">
+<div class="label">OpenClaw tool calls</div>
+<ol id="reads"></ol>
+</div>
+<div class="answer" aria-live="polite"><div class="label">Support handoff <span id="rule"></span></div>
+<h3 id="verdict"></h3><p id="why"></p>
+<ul id="checks"></ul><button id="note" class="plain">Read full support note <svg><use href="#next"/></svg></button></div>
+</div>
+<div class="strip"><span id="runMeta"></span><a id="detail" href="demo/index.html#A">Detailed viewer &amp; local import ↗</a></div>
+</div>
+<p class="sub">OpenClaw discovers the provider ID and uses it twice. Python validates the calls, decides who acts next and renders the note. This replay compresses time. No money moves.</p>
+</section>
+<section class="proof" id="openshell"><div class="wrap">
+<div class="eyebrow"><svg><use href="#shield"/></svg> NVIDIA OpenShell</div>
+<div class="sectionHead"><h2>One permission changes the handoff.</h2><button class="film" data-time="59"><svg><use href="#play"/></svg>Watch from 0:59</button></div>
+<p>Same model, image, file and user. Three fresh sandboxes. Select a run to inspect the evidence behind it.</p>
+<div class="triptych" role="group" aria-label="Compare provider permissions">
+<button data-proof="A"><span>01 / Allowed</span><strong>Return found</strong><span>Verify the return</span></button>
+<button data-proof="denied" aria-pressed="true"><span>02 / Denied</span><strong>Read blocked</strong><span>Review manually</span></button>
+<button data-proof="restored"><span>03 / Restored</span><strong>Same file</strong><span>Original checks return</span></button>
+</div>
+<div class="inspect" aria-live="polite">
+<div><code id="grant"></code><h3 id="outcome"></h3><p id="explain"></p><button class="plain" id="inspectCase">Open this investigation <svg><use href="#next"/></svg></button></div>
+<dl id="facts"></dl></div>
+<details><summary>Check the file and policy fingerprints</summary><div id="hashes"></div></details>
+<p class="footnote">OpenShell restricts evidence paths. A separate Python guard also blocks reader sockets. The offline view shows recorded checks. Run <code>python demo/verify.py</code> from the source repository to verify consistency. Fresh enforcement requires the Linux setup.</p>
+</div></section>
+<section id="results" class="wrap results">
+<div class="eyebrow"><i></i> Separate live benchmark</div>
+<h2>What one request sets in motion</h2>
+<div id="numbers"></div>
+<p>Across six synthetic scenarios, each repeated three times, the receipt evidence changed Engineering’s next step. Check delivery when the return receipt is missing, check coverage when the window ends early, or trace processing when the receipt exists.</p>
+<p class="sub">CLI time includes model wait and excludes sandbox startup. The two policy controls are outside this benchmark. Human time savings were not measured.</p>
+<div class="actions"><a class="primary" href="demo/trial.html">Try the six-ticket review <svg><use href="#next"/></svg></a><button class="plain" id="qa">See QA limits</button></div>
+</section>
+</main>
+<footer><div class="wrap"><a href="#top" class="brand"><svg><use href="#lens"/></svg>Payout Detective</a><span>OpenClaw Challenge · Workshop Wonders</span><a href="#top">Back to top ↑</a></div></footer>
+<dialog id="textModal" aria-labelledby="docTitle"><div class="dialogHead"><h3 id="docTitle"></h3><button class="close" aria-label="Close details">×</button></div><pre id="copy"></pre></dialog>
+<dialog id="cinema" aria-label="Narrated demonstration">
+<div class="dialogHead"><strong>Payout Detective <span> / 1:45</span></strong><button class="close" aria-label="Close demo">×</button></div>
+<video controls playsinline preload="none" src="demo/Payout-Detective.mp4" aria-label="Recorded investigation with English narration and open captions"></video>
+<div class="chapters" role="group" aria-label="Jump to chapter">
+<button data-time="0">0:00 Ticket</button><button data-time="43">0:43 New ID</button><button data-time="51">0:51 Outage</button><button data-time="59">0:59 OpenShell</button><button data-time="81">1:21 Denial</button><button data-time="88">1:28 Restore</button>
+</div><div class="mediaLinks"><a href="demo/Payout-Detective.mp4">Open MP4</a><a href="demo/Payout-Detective.en.srt" download>English subtitles ↓</a></div>
+</dialog>
+<noscript>JavaScript is required for the recorded cases. <a href="demo/Payout-Detective.mp4">Watch the film</a>.</noscript>
+</body>
+</html>

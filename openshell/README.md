@@ -53,13 +53,66 @@ The [public evidence checker](../docs/evidence/Proof.md) is the fastest route to
 
 On one Linux host, keep the recorder and Ollama on the gateway's loopback interface. The measured demo used an isolated QEMU guest with user networking under WSL and separate Windows loopback services. For that route, keep both machines on synchronized UTC clocks. Configure the same model and recorder on Windows. Use the [relay](relay.py) only in that topology.
 
-On the Windows host, place the portable Ollama distribution in `ollama` and the pinned model store in `instruct` under the dedicated runtime root used by [serve.ps1](../runtime/openclaw/serve.ps1). Check the model digest and dedicated port assignments in [judge setup](../docs/setup/README.md#3-start-local-inference). In PowerShell 7 from the project checkout, run the first command in a separate terminal. Run the other two in a second terminal with a fresh inventory filename. Do not also run the Linux daemon and recorder on those ports.
+#### One-time Windows model setup
+
+Use PowerShell 7 on a dedicated Windows account. Keep ports 21434 and 11434 free. Use the same checkout revision and locked Python environment as on Linux. The [project launcher](../runtime/openclaw/serve.ps1) expects the model to exist already. For an existing dedicated installation, skip extraction and download and check the manifest below before starting the launcher.
+
+**Bootstrap terminal.** Download the portable Windows x64 ZIP from [Ollama 0.40.23](https://github.com/ollama/ollama/releases/tag/v0.40.23). Enter its full path without quotes. Check the archive hash before extraction. Stop on a mismatch or if the launch port is in use. Leave this foreground process running only during the pull.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$root = "$env:LOCALAPPDATA\payout-detective\s02"
+$zip = Read-Host 'Portable Ollama ZIP path'
+$expected = 'c43626a8ce01eb4c7b87cc2feca472871ce4acf040c8a3ddccde176e02af8358'
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw 'Unexpected archive' }
+if (Test-Path -LiteralPath $root) { throw 'Choose a clean account or verify the existing installation' }
+New-Item -ItemType Directory -Path $root | Out-Null
+Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $root 'ollama')
+$env:OLLAMA_MODELS = Join-Path $root 'instruct'
+$env:OLLAMA_HOST = '127.0.0.1:21434'
+$env:OLLAMA_NO_CLOUD = '1'
+Set-Location -LiteralPath $root
+& '.\ollama\ollama.exe' serve
+```
+
+**Download terminal.** From a second PowerShell window, populate only this private store. Check the manifest hash against the recorder's pin. If the tag moved, stop and use a verified copy of the pinned model store. Keep the expected digest unchanged.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$root = "$env:LOCALAPPDATA\payout-detective\s02"
+$env:OLLAMA_HOST = '127.0.0.1:21434'
+& (Join-Path $root 'ollama\ollama.exe') pull qwen3:4b-instruct
+if ($LASTEXITCODE -ne 0) { throw 'Model download failed' }
+```
+
+For a fresh or existing installation, run this check in PowerShell.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$root = "$env:LOCALAPPDATA\payout-detective\s02"
+$manifest = Join-Path $root 'instruct\manifests\registry.ollama.ai\library\qwen3\4b-instruct'
+$hash = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash
+if ($hash -ne '0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0') { throw 'Wrong model' }
+```
+
+Stop the bootstrap daemon with Ctrl+C and close both setup terminals. Keep the model files for subsequent runs.
+
+#### Start the Windows services and relays
+
+From the project checkout in a fresh PowerShell terminal, start the isolated daemon on Windows loopback port 21434.
 
 ```powershell
 ./runtime/openclaw/serve.ps1
+```
 
+In a second terminal, start a new inventory for this series. Save the printed directory for the observations below. The recorder checks the model digest and cloud setting before listening on port 11434.
+
+```powershell
+$ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force -Path .runs | Out-Null
-python runtime/openclaw/record.py --log .runs/inventory.jsonl
+$sessionDir = (New-Item -ItemType Directory -Path ".runs/qualification-$([guid]::NewGuid())").FullName
+Write-Output $sessionDir
+python runtime/openclaw/record.py --log (Join-Path $sessionDir 'inventory.jsonl')
 ```
 
 Run the first command in WSL from a checkout accessible to Windows. Replace the example interpreter with a trusted Windows Python executable reachable from WSL. Run the second command inside the guest from the same revision. Leave each running in a separate terminal.
@@ -73,7 +126,7 @@ The route goes from guest loopback 11434 through QEMU's `10.0.2.2` alias to WSL 
 
 ## Capture and verify a series
 
-The following Bash commands assume the single-host layout. Use a clean checkout with the locked Python environment, a connected gateway, one immutable `pd:live` image and a dedicated recorder at `.runs/inventory.jsonl`. Run from the project root, with no other investigations active. Keep diagnostics local. The [collector](../tests/integration/collect.py) and [verifier](../tests/integration/live.py) use Python assertions. Leave optimization disabled.
+Run these Bash blocks from the project root on the Linux gateway. Use a clean checkout with the locked Python environment, a connected gateway, one immutable `pd:live` image and no other active investigations. The single-host recorder writes `.runs/inventory.jsonl`. The split-host recorder writes to its own series directory on Windows. Keep diagnostics local. The [collector](../tests/integration/collect.py) and [verifier](../tests/integration/live.py) use Python assertions. Leave optimization disabled.
 
 ### 1. Check interruption, connectivity and restoration
 
@@ -82,6 +135,7 @@ Start a fresh evidence directory. Run each block in the same Bash shell. Stop at
 ```bash
 set -eu
 umask 077
+mkdir -p .runs
 dest=$(mktemp -d .runs/qualification-XXXXXXXX)
 printf 'Evidence directory %s\n' "$dest"
 python3 openshell/qualify.py --image pd:live --control interrupt > "$dest/interrupt.json"
@@ -107,9 +161,36 @@ python3 tests/integration/collect.py --snapshot pd:live > "$dest/image_before.js
 
 The host observes the daemon's model residency immediately before each run. Only `denied` should return 3. Its JSON must contain the application result and evidence of a real permission denial. Each other case must return 0. The collector verifies the order and timestamps.
 
+**Single host.** Run `split_host=0` in the same Bash session. Skip the Windows block.
+
+**Split host.** Run `split_host=1` in the same Bash session on the guest. In another Windows PowerShell terminal at the project root, run the block below. It waits for each prompt from the Linux loop. Type the case shown on Linux into PowerShell first. Wait for confirmation before entering the same case on Linux. This places the model observation between the previous run and the next sandbox launch.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$sessionDir = Read-Host 'Full directory printed by the Windows recorder'
+if (!(Test-Path -LiteralPath $sessionDir -PathType Container)) { throw 'Missing recorder directory' }
+foreach ($run in 'A','F','B','denied','restored') {
+    $answer = Read-Host "When Linux requests $run, enter $run here"
+    if ($answer -cne $run) { throw 'Unexpected case' }
+    $path = Join-Path $sessionDir "state_$run.json"
+    $state = uv run --offline --no-sync python -m tests.integration.collect --daemon-state 21434
+    if ($LASTEXITCODE -ne 0) { throw 'Observation failed' }
+    $state | Out-File -LiteralPath $path -NoClobber -Encoding utf8NoBOM
+    Write-Output "Recorded $run. Enter $run on Linux now."
+}
+```
+
+**Linux gateway, both layouts.** Run this loop exactly once in the existing Bash session.
+
 ```bash
 for run in A F B denied restored; do
-  python3 tests/integration/collect.py --daemon-state 21434 > "$dest/state_$run.json"
+  if [ "${split_host:-0}" = 1 ]; then
+    printf 'Record %s on Windows, then enter %s here\n' "$run" "$run"
+    read -r answer </dev/tty
+    test "$answer" = "$run"
+  else
+    python3 tests/integration/collect.py --daemon-state 21434 > "$dest/state_$run.json"
+  fi
   status=0
   python3 openshell/qualify.py --image pd:live --case "$run" > "$dest/$run.json" || status=$?
   expected=0
@@ -121,20 +202,17 @@ done
 python3 tests/integration/collect.py --snapshot pd:live > "$dest/image_after.json"
 ```
 
-For the split-host route, run the daemon-state observation on the Windows model host immediately before launching each individual case in the guest. Replace only the loop above with those five manual pairs. Keep both image snapshots on the guest, with the second snapshot taken after the restored run. In PowerShell 7, assign `$run` the current case name. Use a fresh local directory and repeat this command for each case.
-
-```powershell
-uv run --offline --no-sync python -m tests.integration.collect --daemon-state 21434 > ".runs/state_$run.json"
-```
-
-After the series, place the five daemon observations, the recorder inventory, the five launcher records, the `network`, `offline` and `interrupt` controls and both snapshots on the review host. Preserve the case names. Keep `network_restored.json` as a separate connectivity check. Use the directory containing the records as `$dest` and the actual inventory path in the next commands.
+Stop the dedicated recorder and both relays with Ctrl+C before transferring files. Stop the dedicated model daemon when finished. For the split host, copy the five `state_*.json` files and `inventory.jsonl` from the Windows series directory to the guest's printed `$dest` directory using a private file transfer. Preserve their names. Leave the controls, launcher records and both snapshots on the guest. Keep `network_restored.json` as a separate connectivity check.
 
 ### 3. Check the record
 
-Stop the dedicated recorder and relay processes before review. Stop the dedicated model daemon when finished. The collector creates a new `qualification.json` only after validation. An existing bundle is never overwritten.
+Continue in the same Linux shell. The collector creates a new `qualification.json` only after validation. An existing bundle is never overwritten.
 
 ```bash
-uv run --offline --no-sync python -m tests.integration.collect "$dest" --inventory .runs/inventory.jsonl
+inventory=.runs/inventory.jsonl
+if [ "${split_host:-0}" = 1 ]; then inventory="$dest/inventory.jsonl"; fi
+test -s "$inventory"
+uv run --offline --no-sync python -m tests.integration.collect "$dest" --inventory "$inventory"
 uv run --offline --no-sync python -m tests.integration.live "$dest/qualification.json"
 ```
 
